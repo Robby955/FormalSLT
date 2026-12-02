@@ -13,8 +13,8 @@ finite-observation epoch theorem does not apply to it.
 Two losses are checked.
 
 * The squared loss `(θ - z)^2` of a constant predictor `θ ∈ [0,1]`: the
-  general epoch theorem bounds the crossing mass by `delta` for every horizon,
-  every endpoint and every predictor.
+  general epoch theorem bounds the crossing mass by `delta` for every horizon
+  `N`, every endpoint `2 ≤ m ≤ N` and every predictor.
 * The identity loss `z`: its variance under the uniform law is `1/12`, so the
   centering constant in the checked statement is a concrete positive number.
 
@@ -136,31 +136,99 @@ theorem uniform_identityLoss_normalizedLowerTailMGF_le_one
     identityLoss_mem_Icc heta
   rwa [identityLoss_variance_eq_twelfth] at h
 
+/-! ### Every public theorem of the four modules, then this file -/
+
+#check pushforwardMass_isPMF
+#check pushforwardMass_toMeasure
+#check integral_comp_eq_pushforwardSum
+#check integral_pi_comp_eq_finiteProductSum
+#check integral_mem_Icc_of_mem_Icc
+#check sq_mem_Icc_of_mem_Icc
 #check integral_pi_le_one_of_finiteAlphabet
+#check continuous_sampleVarianceBessel
+#check measurable_sampleVarianceBessel_comp
+#check memLp_two_of_measurable_bounded
+#check variance_eq_secondMoment_sub_sq
 #check empiricalVariance_normalizedLowerTailMGF_le_one
 #check empiricalVariance_lowerTailMGF_tolstikhinSeldin
+#check continuous_sampleMean
 #check jointMeanVarianceScore_expectation_le_one
+#check measurable_prefixBesselVariance_ambient
+#check measurable_prefixBesselVariance_of_measurable
+#check prefixBesselVariance_mem_Icc_of_bounded
+#check integrable_prefixBesselVariance_of_measurable_bounded
+#check setIntegral_prefixBesselVariance_succ_eq_of_measurable_bounded
+#check prefixBesselVariance_ae_eq_condExp_of_measurable_bounded
+#check reverseBesselProcess_stronglyAdapted_of_measurable
+#check reverseBesselProcess_integrable_of_measurable_bounded
+#check reverseBesselProcess_mem_Icc_of_bounded
+#check reverseBesselProcess_ae_eq_condExp_succ_of_measurable_bounded
 #check reverseBesselProcess_martingale_of_measurable_bounded
+#check reverseBesselAffineScore_martingale_of_measurable_bounded
+#check reverseBesselAffineScore_le_of_bounded
+#check reverseBesselExponentialProcess_integrable_of_measurable_bounded
+#check reverseBesselExponentialProcess_submartingale_of_measurable_bounded
+#check reverseBesselExponentialProcess_maximal_ineq_of_measurable_bounded
 #check reverseBesselExponentialProcess_epoch_maximal_ineq_of_measurable_bounded
 #check reverseBesselEpoch_endpoint_integral_le_one_of_measurable_bounded
 #check reverseBesselEpoch_maximal_le_one_of_measurable_bounded
 #check reverseBesselEpoch_crossing_mass_le_delta_of_measurable_bounded
 #check uniform_singleton_eq_zero
+#check squaredLoss_measurable
+#check squaredLoss_mem_Icc
 #check uniform_squaredLoss_epoch_crossing_mass_le_delta
+#check identityLoss_measurable
+#check identityLoss_mem_Icc
+#check integral_uniform_eq_intervalIntegral
+#check identityLoss_mean_eq_half
+#check identityLoss_secondMoment_eq_third
 #check identityLoss_variance_eq_twelfth
 #check uniform_identityLoss_normalizedLowerTailMGF_le_one
 
+#print axioms pushforwardMass_isPMF
+#print axioms pushforwardMass_toMeasure
+#print axioms integral_comp_eq_pushforwardSum
+#print axioms integral_pi_comp_eq_finiteProductSum
+#print axioms integral_mem_Icc_of_mem_Icc
+#print axioms sq_mem_Icc_of_mem_Icc
 #print axioms integral_pi_le_one_of_finiteAlphabet
+#print axioms continuous_sampleVarianceBessel
+#print axioms measurable_sampleVarianceBessel_comp
+#print axioms memLp_two_of_measurable_bounded
+#print axioms variance_eq_secondMoment_sub_sq
 #print axioms empiricalVariance_normalizedLowerTailMGF_le_one
 #print axioms empiricalVariance_lowerTailMGF_tolstikhinSeldin
+#print axioms continuous_sampleMean
 #print axioms jointMeanVarianceScore_expectation_le_one
+#print axioms measurable_prefixBesselVariance_ambient
+#print axioms measurable_prefixBesselVariance_of_measurable
+#print axioms prefixBesselVariance_mem_Icc_of_bounded
+#print axioms integrable_prefixBesselVariance_of_measurable_bounded
+#print axioms setIntegral_prefixBesselVariance_succ_eq_of_measurable_bounded
+#print axioms prefixBesselVariance_ae_eq_condExp_of_measurable_bounded
+#print axioms reverseBesselProcess_stronglyAdapted_of_measurable
+#print axioms reverseBesselProcess_integrable_of_measurable_bounded
+#print axioms reverseBesselProcess_mem_Icc_of_bounded
+#print axioms reverseBesselProcess_ae_eq_condExp_succ_of_measurable_bounded
 #print axioms reverseBesselProcess_martingale_of_measurable_bounded
+#print axioms reverseBesselAffineScore_martingale_of_measurable_bounded
+#print axioms reverseBesselAffineScore_le_of_bounded
+#print axioms reverseBesselExponentialProcess_integrable_of_measurable_bounded
+#print axioms reverseBesselExponentialProcess_submartingale_of_measurable_bounded
+#print axioms reverseBesselExponentialProcess_maximal_ineq_of_measurable_bounded
 #print axioms reverseBesselExponentialProcess_epoch_maximal_ineq_of_measurable_bounded
 #print axioms reverseBesselEpoch_endpoint_integral_le_one_of_measurable_bounded
 #print axioms reverseBesselEpoch_maximal_le_one_of_measurable_bounded
 #print axioms reverseBesselEpoch_crossing_mass_le_delta_of_measurable_bounded
 #print axioms uniform_singleton_eq_zero
+#print axioms squaredLoss_measurable
+#print axioms squaredLoss_mem_Icc
 #print axioms uniform_squaredLoss_epoch_crossing_mass_le_delta
+#print axioms identityLoss_measurable
+#print axioms identityLoss_mem_Icc
+#print axioms integral_uniform_eq_intervalIntegral
+#print axioms identityLoss_mean_eq_half
+#print axioms identityLoss_secondMoment_eq_third
 #print axioms identityLoss_variance_eq_twelfth
 #print axioms uniform_identityLoss_normalizedLowerTailMGF_le_one
 

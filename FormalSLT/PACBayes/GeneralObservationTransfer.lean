@@ -15,10 +15,12 @@ import Mathlib.Analysis.Normed.Group.Bounded
 Several fixed-hypothesis bounds in this library are proved for a finite
 observation type with an explicit mass function.  Their integrands depend on
 the observation law only through the first two moments of a `[0,1]`-valued
-loss and on the sample only through the observed loss values.
+loss and on the sample only through the observed loss values, and they are
+continuous in those arguments.
 
-This module proves that every such bound holds for an arbitrary probability
-measure on an arbitrary measurable space.  The argument has two steps.
+This module proves that every such bound with a continuous integrand holds for
+an arbitrary probability measure on an arbitrary measurable space.  The
+argument has two steps.
 
 * A measurable map into a finite type pushes an iid product law forward to an
   explicit finite product sum (`integral_pi_comp_eq_finiteProductSum`).
