@@ -154,31 +154,88 @@ theorem confidence_le :
     hpow]
   linarith
 
-/-- The arithmetic from the bound to the receipt. -/
-theorem receipt_arithmetic {R Rhat c : ℝ}
-    (hR : R < Rhat + (5 / 2 : ℝ) * Real.sqrt (0 * (64 + c) / 4096) +
-      5 * (64 + c) / 4096)
+/-- The right-hand side of the bound is below `7/20` at the values of the
+receipt. -/
+theorem receipt_bound_lt {Rhat c : ℝ}
     (hRhat : Rhat ≤ 1 / 4) (hc : c ≤ 1064 / 100) :
-    R < 7 / 20 := by
+    Rhat + (5 / 2 : ℝ) * Real.sqrt (0 * (64 + c) / 4096) +
+      5 * (64 + c) / 4096 < 7 / 20 := by
   have h0 : Real.sqrt (0 * (64 + c) / 4096) = 0 := by simp
-  rw [h0] at hR
+  rw [h0]
   have hlinear : 5 * (64 + c) / 4096 ≤ 5 * (64 + 1064 / 100 : ℝ) / 4096 :=
     div_le_div_of_nonneg_right (by linarith) (by norm_num)
   have hnum : (1 / 4 : ℝ) + 5 * (64 + 1064 / 100) / 4096 < 7 / 20 := by
     norm_num
   linarith
 
+/-- The right-hand side of the Gibbs bound for constant predictors under the
+squared loss: the posterior average of the empirical risk plus the width. -/
+def gibbsUpperBound (n : ℕ) (lam delta : ℝ) (x : ℕ → I) : ℝ :=
+  (∫ θ, sampleMean (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+      ∂gibbsPosterior (volume : Measure I) squaredLoss n lam x) +
+    (5 / 2 : ℝ) * Real.sqrt
+      ((∫ θ, sampleVarianceBessel
+          (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+        ∂gibbsPosterior (volume : Measure I) squaredLoss n lam x) *
+        (lam + Real.log
+          ((((Nat.log 2 n : ℕ) : ℝ) *
+              (((Nat.log 2 n : ℕ) : ℝ) + 1) ^ (2 : Nat)) / delta)) /
+        (n : ℝ)) +
+    5 * (lam + Real.log
+      ((((Nat.log 2 n : ℕ) : ℝ) *
+          (((Nat.log 2 n : ℕ) : ℝ) + 1) ^ (2 : Nat)) / delta)) /
+      (n : ℝ)
+
+/-- The Gibbs posterior at temperature `64` on the repeating path has
+empirical risk at most `1/4`. -/
+theorem halfPath_gibbs_empiricalRisk_le :
+    (∫ θ, squaredLoss θ halfObservation
+      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
+      1 / 4 := by
+  haveI : IsProbabilityMeasure
+      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
+    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
+  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
+    squaredLoss_measurable_uncurry.comp
+      (measurable_id.prodMk measurable_const)
+  calc (∫ θ, squaredLoss θ halfObservation
+        ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+      ≤ ∫ _θ, (1 / 4 : ℝ)
+        ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
+        integral_mono
+          (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
+          (integrable_const _) squaredLoss_half_le
+    _ = 1 / 4 := by simp
+
+/-- On the repeating path, at `n = 4096`, `lam = 64` and `delta = 1/20`, the
+right-hand side of the Gibbs bound is below `7/20`. -/
+theorem gibbsUpperBound_halfPath_lt :
+    gibbsUpperBound 4096 64 (1 / 20) halfPath < 7 / 20 := by
+  unfold gibbsUpperBound
+  simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
+    integral_zero, Nat.cast_ofNat]
+  exact receipt_bound_lt halfPath_gibbs_empiricalRisk_le confidence_le
+
 /-- **A Gibbs posterior with a checked risk bound.**  Under the law that
-always returns `1/2`, the repeating path lies off the event, and at
-`n = 4096`, `lam = 64` and `delta = 1/20` the Gibbs posterior over constant
-predictors has risk below `7/20`. -/
+always returns `1/2`, one event of mass at most `1/20` carries the Gibbs
+bound at every sample size and temperature.  The repeating path lies off
+that event.  There, at `n = 4096` and `lam = 64`, the right-hand side of the
+bound is below `7/20`, so the risk of the Gibbs posterior over constant
+predictors is below `7/20`. -/
 theorem gibbs_receipt_at_4096 :
     ∃ E : Set (ℕ → I),
       MeasurableSet E ∧
       Measure.infinitePi
           (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
         ENNReal.ofReal (1 / 20 : ℝ) ∧
+      (∀ x, x ∉ E → ∀ n : ℕ, 2 ≤ n → ∀ lam : ℝ, 0 ≤ lam →
+        (∫ θ, (∫ z, squaredLoss θ z
+              ∂(Measure.dirac halfObservation : Measure I))
+            ∂gibbsPosterior (volume : Measure I) squaredLoss n lam x) <
+          gibbsUpperBound n lam (1 / 20) x) ∧
       halfPath ∉ E ∧
+      gibbsUpperBound 4096 64 (1 / 20) halfPath < 7 / 20 ∧
       (∫ θ, (∫ z, squaredLoss θ z
             ∂(Measure.dirac halfObservation : Measure I))
           ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) <
@@ -199,29 +256,15 @@ theorem gibbs_receipt_at_4096 :
       rw [ENNReal.ofReal_lt_one]
       norm_num
     exact absurd hEmass (not_le.mpr hlt)
-  refine ⟨E, hEmeas, hEmass, hnot, ?_⟩
-  have hbound := hE halfPath hnot 4096 (by norm_num) 64 (by norm_num)
-  haveI : IsProbabilityMeasure
-      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
-    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
-      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
-  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
-    squaredLoss_measurable_uncurry.comp
-      (measurable_id.prodMk measurable_const)
-  have hRhat : (∫ θ, squaredLoss θ halfObservation
-      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
-      1 / 4 := by
-    calc (∫ θ, squaredLoss θ halfObservation
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
-        ≤ ∫ _θ, (1 / 4 : ℝ)
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
-          integral_mono
-            (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
-            (integrable_const _) squaredLoss_half_le
-      _ = 1 / 4 := by simp
-  simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
-    integral_zero, Nat.cast_ofNat] at hbound
-  exact receipt_arithmetic hbound hRhat confidence_le
+  have hevent : ∀ x, x ∉ E → ∀ n : ℕ, 2 ≤ n → ∀ lam : ℝ, 0 ≤ lam →
+      (∫ θ, (∫ z, squaredLoss θ z
+            ∂(Measure.dirac halfObservation : Measure I))
+          ∂gibbsPosterior (volume : Measure I) squaredLoss n lam x) <
+        gibbsUpperBound n lam (1 / 20) x :=
+    fun x hx n hn lam hlam ↦ hE x hx n hn lam hlam
+  exact ⟨E, hEmeas, hEmass, hevent, hnot, gibbsUpperBound_halfPath_lt,
+    lt_trans (hevent halfPath hnot 4096 (by norm_num) 64 (by norm_num))
+      gibbsUpperBound_halfPath_lt⟩
 
 end
 
@@ -263,5 +306,7 @@ open FormalSLT.Examples.CheckGeneralObservationGibbsPosterior
 #print axioms halfPath_sampleVarianceBessel
 #print axioms squaredLoss_half_le
 #print axioms confidence_le
-#print axioms receipt_arithmetic
+#print axioms receipt_bound_lt
+#print axioms halfPath_gibbs_empiricalRisk_le
+#print axioms gibbsUpperBound_halfPath_lt
 #print axioms gibbs_receipt_at_4096

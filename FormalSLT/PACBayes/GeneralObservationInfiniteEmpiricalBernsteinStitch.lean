@@ -200,8 +200,8 @@ theorem generalInfiniteEmpiricalBernsteinFailure_mass_le_delta
       (reverseDyadicEpochConfidence_pos hdelta q)
   · rw [reverseDyadicEpochConfidence_tsum]
 
-/-- When `delta < 1` some infinite path lies off the exceptional set, so the
-risk bound is not vacuous. -/
+/-- When `0 < delta < 1` some infinite path lies off the exceptional set, so
+the risk bound is not vacuous. -/
 theorem generalInfiniteEmpiricalBernsteinFailure_compl_nonempty
     (mu : Measure Z) [IsProbabilityMeasure mu]
     (prior : Measure Θ) [IsProbabilityMeasure prior] {ell : Θ → Z → ℝ}

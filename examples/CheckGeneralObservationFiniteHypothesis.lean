@@ -245,8 +245,9 @@ theorem fixedPath_sampleVarianceBessel :
   simp
 
 /-- **The endpoint is used on an actual path.**  Under the law that always
-returns `fixedScores`, the repeating path lies off the event of
-`twoModel_endpoint_at_4096`, and the first model meets both premises there:
+returns `fixedScores`, the event carries the endpoint implication of
+`twoModel_endpoint_at_4096`, the repeating path lies off it, and the first
+model meets both premises there:
 its observed mean is `1/20` and its Bessel variance is `0`.  The endpoint
 then bounds its mean score, which is `1/20`, below `97/1000`. -/
 theorem twoModel_endpoint_premises_met :
@@ -255,6 +256,14 @@ theorem twoModel_endpoint_premises_met :
       Measure.infinitePi
           (fun _ : ℕ ↦ (Measure.dirac fixedScores : Measure (Fin 2 → I))) E ≤
         ENNReal.ofReal (1 / 20 : ℝ) ∧
+      (∀ x, x ∉ E → ∀ k : Fin 2,
+        sampleMean (fun j : Fin 4096 ↦ modelScore k (natSamplePrefix 4096 x j)) ≤
+            611 / 10000 →
+        sampleVarianceBessel
+            (fun j : Fin 4096 ↦ modelScore k (natSamplePrefix 4096 x j)) ≤
+            278 / 10000 →
+        (∫ z, modelScore k z
+            ∂(Measure.dirac fixedScores : Measure (Fin 2 → I))) < 97 / 1000) ∧
       fixedPath ∉ E ∧
       sampleMean
           (fun j : Fin 4096 ↦ modelScore 0 (natSamplePrefix 4096 fixedPath j)) ≤
@@ -287,7 +296,8 @@ theorem twoModel_endpoint_premises_met :
       278 / 10000 := by
     rw [fixedPath_sampleVarianceBessel]
     norm_num
-  exact ⟨E, hEmeas, hEmass, hnot, hmean, hvar, hE fixedPath hnot 0 hmean hvar⟩
+  exact ⟨E, hEmeas, hEmass, hE, hnot, hmean, hvar,
+    hE fixedPath hnot 0 hmean hvar⟩
 
 end
 

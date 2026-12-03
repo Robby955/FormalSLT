@@ -62,7 +62,7 @@ theorem squaredLoss_mem_Icc (θ z : I) :
 /-! ### One tilt -/
 
 /-- Constant predictors under the squared loss at tilt `1/2`, for an arbitrary
-law of the observation, at every sample size. -/
+law of the observation, at every sample size `n ≥ 2`. -/
 theorem squaredLoss_forward_halfTilt
     (mu : Measure I) [IsProbabilityMeasure mu]
     {delta : ℝ} (hdelta : 0 < delta) :
@@ -199,13 +199,13 @@ theorem log_20_le : Real.log (1 / (1 / 20 : ℝ)) ≤ 303 / 100 := by
     hpow]
   linarith
 
-/-- The arithmetic from the bound to the receipt. -/
-theorem receipt_arithmetic {R Rhat K L20 psi L : ℝ}
-    (hR : R < Rhat + (K + L20) / (4096 * (1 / 2)) +
-      psi / (1 / 2) * (0 + (2 + L) / (4 * 4096)))
+/-- The right-hand side of the fixed-tilt bound is below `29/100` at the
+values of the receipt. -/
+theorem receipt_bound_lt {Rhat K L20 psi L : ℝ}
     (hRhat : Rhat ≤ 1 / 4) (hK : K ≤ 64) (hL20 : L20 ≤ 303 / 100)
     (hpsi : psi ≤ 1932 / 10000) (hL0 : 0 ≤ L) (hL : L ≤ 832 / 100) :
-    R < 29 / 100 := by
+    Rhat + (K + L20) / (4096 * (1 / 2)) +
+      psi / (1 / 2) * (0 + (2 + L) / (4 * 4096)) < 29 / 100 := by
   have h1 : (K + L20) / (4096 * (1 / 2)) ≤
       (64 + 303 / 100 : ℝ) / (4096 * (1 / 2)) :=
     div_le_div_of_nonneg_right (by linarith) (by norm_num)
@@ -224,17 +224,99 @@ theorem receipt_arithmetic {R Rhat K L20 psi L : ℝ}
     norm_num
   linarith
 
+/-- The right-hand side of the forward bound at tilt `1/2` for constant
+predictors under the squared loss. -/
+def halfTiltUpperBound (n : ℕ) (delta : ℝ) (posterior : Measure I)
+    (x : ℕ → I) : ℝ :=
+  (∫ θ, sampleMean (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+      ∂posterior) +
+    ((InformationTheory.klDiv posterior (volume : Measure I)).toReal +
+        Real.log (1 / delta)) / ((n : ℝ) * (1 / 2)) +
+    forwardEmpiricalBernsteinPsi (1 / 2) / (1 / 2) *
+      ((∫ θ, sampleVarianceBessel
+          (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+        ∂posterior) +
+        (2 + Real.log n) / (4 * (n : ℝ)))
+
+/-- The Gibbs posterior at temperature `64` on the repeating path has
+empirical risk at most `1/4`. -/
+theorem halfPath_gibbs_empiricalRisk_le :
+    (∫ θ, squaredLoss θ halfObservation
+      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
+      1 / 4 := by
+  haveI : IsProbabilityMeasure
+      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
+    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
+  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
+    squaredLoss_measurable_uncurry.comp
+      (measurable_id.prodMk measurable_const)
+  calc (∫ θ, squaredLoss θ halfObservation
+        ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+      ≤ ∫ _θ, (1 / 4 : ℝ)
+        ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
+        integral_mono
+          (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
+          (integrable_const _) squaredLoss_half_le
+    _ = 1 / 4 := by simp
+
+/-- Under the law that always returns `1/2`, an event of mass at most `1/20`
+does not contain the repeating path. -/
+theorem halfPath_notMem {E : Set (ℕ → I)}
+    (hEmass : Measure.infinitePi
+        (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
+      ENNReal.ofReal (1 / 20 : ℝ)) :
+    halfPath ∉ E := by
+  intro hmem
+  have hdirac : Measure.infinitePi
+      (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) =
+      Measure.dirac halfPath :=
+    Measure.infinitePi_dirac (fun _ : ℕ ↦ halfObservation)
+  rw [hdirac, Measure.dirac_apply_of_mem hmem] at hEmass
+  have hlt : ENNReal.ofReal (1 / 20 : ℝ) < 1 := by
+    rw [ENNReal.ofReal_lt_one]
+    norm_num
+  exact absurd hEmass (not_le.mpr hlt)
+
+/-- On the repeating path, at `n = 4096` and `delta = 1/20`, the right-hand
+side of the forward bound at tilt `1/2` for the Gibbs posterior at
+temperature `64` is below `29/100`. -/
+theorem halfTiltUpperBound_halfPath_lt :
+    halfTiltUpperBound 4096 (1 / 20)
+        (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+        halfPath < 29 / 100 := by
+  have hK := toReal_klDiv_gibbsPosterior_le (volume : Measure I)
+    squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096
+    (lam := 64) (by norm_num) halfPath
+  unfold halfTiltUpperBound
+  simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
+    integral_zero, Nat.cast_ofNat]
+  exact receipt_bound_lt halfPath_gibbs_empiricalRisk_le hK log_20_le
+    psi_half_le log_4096_nonneg log_4096_le
+
 /-- **A checked risk bound from the forward theorem.**  Under the law that
-always returns `1/2`, the repeating path lies off the event, and at
-`n = 4096`, tilt `1/2` and `delta = 1/20` the Gibbs posterior at temperature
-`64` over constant predictors has risk below `29/100`. -/
+always returns `1/2`, one event of mass at most `1/20` carries the forward
+bound at tilt `1/2` for every admissible posterior and every `n ≥ 2`.  The
+repeating path lies off that event.  There, at `n = 4096`, the right-hand
+side of the bound for the Gibbs posterior at temperature `64` is below
+`29/100`, so the risk of that posterior is below `29/100`. -/
 theorem forward_receipt_at_4096 :
     ∃ E : Set (ℕ → I),
       MeasurableSet E ∧
       Measure.infinitePi
           (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
         ENNReal.ofReal (1 / 20 : ℝ) ∧
+      (∀ x, x ∉ E → ∀ posterior : Measure I,
+        IsProbabilityMeasure posterior → posterior ≪ (volume : Measure I) →
+        Integrable (llr posterior (volume : Measure I)) posterior →
+        ∀ n : ℕ, 2 ≤ n →
+          (∫ θ, (∫ z, squaredLoss θ z
+                ∂(Measure.dirac halfObservation : Measure I)) ∂posterior) <
+            halfTiltUpperBound n (1 / 20) posterior x) ∧
       halfPath ∉ E ∧
+      halfTiltUpperBound 4096 (1 / 20)
+          (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+          halfPath < 29 / 100 ∧
       (∫ θ, (∫ z, squaredLoss θ z
             ∂(Measure.dirac halfObservation : Measure I))
           ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) <
@@ -243,23 +325,21 @@ theorem forward_receipt_at_4096 :
     squaredLoss_forward_halfTilt
       (Measure.dirac halfObservation : Measure I)
       (delta := (1 : ℝ) / 20) (by norm_num)
-  have hnot : halfPath ∉ E := by
-    intro hmem
-    have hdirac : Measure.infinitePi
-        (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) =
-        Measure.dirac halfPath :=
-      Measure.infinitePi_dirac (fun _ : ℕ ↦ halfObservation)
-    rw [hdirac, Measure.dirac_apply_of_mem hmem] at hEmass
-    have hlt : ENNReal.ofReal (1 / 20 : ℝ) < 1 := by
-      rw [ENNReal.ofReal_lt_one]
-      norm_num
-    exact absurd hEmass (not_le.mpr hlt)
-  refine ⟨E, hEmeas, hEmass, hnot, ?_⟩
+  have hnot : halfPath ∉ E := halfPath_notMem hEmass
   haveI : IsProbabilityMeasure
       (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
     isProbabilityMeasure_gibbsPosterior (volume : Measure I)
       squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
-  have hbound := hE halfPath hnot
+  have hevent : ∀ x, x ∉ E → ∀ posterior : Measure I,
+      IsProbabilityMeasure posterior → posterior ≪ (volume : Measure I) →
+      Integrable (llr posterior (volume : Measure I)) posterior →
+      ∀ n : ℕ, 2 ≤ n →
+        (∫ θ, (∫ z, squaredLoss θ z
+              ∂(Measure.dirac halfObservation : Measure I)) ∂posterior) <
+          halfTiltUpperBound n (1 / 20) posterior x :=
+    fun x hx posterior hprob hac hint n hn ↦
+      hE x hx posterior hprob hac hint n hn
+  have hbound := hevent halfPath hnot
     (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
     inferInstance
     (gibbsPosterior_absolutelyContinuous (volume : Measure I)
@@ -267,27 +347,8 @@ theorem forward_receipt_at_4096 :
     (integrable_llr_gibbsPosterior (volume : Measure I)
       squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath)
     4096 (by norm_num)
-  have hK := toReal_klDiv_gibbsPosterior_le (volume : Measure I)
-    squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096
-    (lam := 64) (by norm_num) halfPath
-  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
-    squaredLoss_measurable_uncurry.comp
-      (measurable_id.prodMk measurable_const)
-  have hRhat : (∫ θ, squaredLoss θ halfObservation
-      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
-      1 / 4 := by
-    calc (∫ θ, squaredLoss θ halfObservation
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
-        ≤ ∫ _θ, (1 / 4 : ℝ)
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
-          integral_mono
-            (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
-            (integrable_const _) squaredLoss_half_le
-      _ = 1 / 4 := by simp
-  simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
-    integral_zero, Nat.cast_ofNat] at hbound
-  exact receipt_arithmetic hbound hRhat hK log_20_le psi_half_le
-    log_4096_nonneg log_4096_le
+  exact ⟨E, hEmeas, hEmass, hevent, hnot, halfTiltUpperBound_halfPath_lt,
+    lt_trans hbound halfTiltUpperBound_halfPath_lt⟩
 
 /-! ### No tilt to choose -/
 
@@ -344,13 +405,14 @@ theorem selected_confidence_le :
     hpow]
   linarith
 
-/-- The arithmetic from the selected-tilt bound to the receipt. -/
-theorem selected_receipt_arithmetic {R Rhat A L : ℝ}
-    (hR : R < Rhat + (5 / 2 : ℝ) * Real.sqrt
-        (2 * A * (0 + (2 + L) / (4 * 4096)) / 4096) + 2 * A / 4096)
+/-- The right-hand side of the selected-tilt bound is below `3/10` at the
+values of the receipt. -/
+theorem selected_receipt_bound_lt {Rhat A L : ℝ}
     (hRhat : Rhat ≤ 1 / 4) (hA : A ≤ 7134 / 100)
     (hL0 : 0 ≤ L) (hL : L ≤ 832 / 100) :
-    R < 3 / 10 := by
+    Rhat + (5 / 2 : ℝ) * Real.sqrt
+        (2 * A * (0 + (2 + L) / (4 * 4096)) / 4096) + 2 * A / 4096 <
+      3 / 10 := by
   have hfrac0 : 0 ≤ (2 + L) / (4 * 4096) :=
     div_nonneg (by linarith) (by norm_num)
   have hfrac : (2 + L) / (4 * 4096) ≤ (2 + 832 / 100 : ℝ) / (4 * 4096) :=
@@ -378,49 +440,29 @@ theorem selected_receipt_arithmetic {R Rhat A L : ℝ}
     norm_num
   linarith
 
-/-- **A checked risk bound with the selected tilt.**  Under the law that
-always returns `1/2`, the repeating path lies off the event, and at
-`n = 4096` and `delta = 1/20` the Gibbs posterior at temperature `64` over
-constant predictors has risk below `3/10`. -/
-theorem selected_receipt_at_4096 :
-    ∃ E : Set (ℕ → I),
-      MeasurableSet E ∧
-      Measure.infinitePi
-          (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
-        ENNReal.ofReal (1 / 20 : ℝ) ∧
-      halfPath ∉ E ∧
-      (∫ θ, (∫ z, squaredLoss θ z
-            ∂(Measure.dirac halfObservation : Measure I))
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) <
-        3 / 10 := by
-  obtain ⟨E, hEmeas, hEmass, hE⟩ :=
-    squaredLoss_forward_selectedTilt
-      (Measure.dirac halfObservation : Measure I)
-      (delta := (1 : ℝ) / 20) (by norm_num) (by norm_num)
-  have hnot : halfPath ∉ E := by
-    intro hmem
-    have hdirac : Measure.infinitePi
-        (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) =
-        Measure.dirac halfPath :=
-      Measure.infinitePi_dirac (fun _ : ℕ ↦ halfObservation)
-    rw [hdirac, Measure.dirac_apply_of_mem hmem] at hEmass
-    have hlt : ENNReal.ofReal (1 / 20 : ℝ) < 1 := by
-      rw [ENNReal.ofReal_lt_one]
-      norm_num
-    exact absurd hEmass (not_le.mpr hlt)
-  refine ⟨E, hEmeas, hEmass, hnot, ?_⟩
-  haveI : IsProbabilityMeasure
-      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
-    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
-      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
-  have hbound := hE halfPath hnot
-    (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
-    inferInstance
-    (gibbsPosterior_absolutelyContinuous (volume : Measure I)
-      squaredLoss 4096 64 halfPath)
-    (integrable_llr_gibbsPosterior (volume : Measure I)
-      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath)
-    4096 (by norm_num)
+/-- The right-hand side of the selected-tilt forward bound for constant
+predictors under the squared loss. -/
+def selectedTiltUpperBound (n : ℕ) (delta : ℝ) (posterior : Measure I)
+    (x : ℕ → I) : ℝ :=
+  (∫ θ, sampleMean (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+      ∂posterior) +
+    (5 / 2 : ℝ) * Real.sqrt
+      (2 * forwardSelectedTiltComplexity n delta
+          (volume : Measure I) posterior *
+        ((∫ θ, sampleVarianceBessel
+            (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+          ∂posterior) +
+          (2 + Real.log n) / (4 * (n : ℝ))) / (n : ℝ)) +
+    2 * forwardSelectedTiltComplexity n delta
+        (volume : Measure I) posterior / (n : ℝ)
+
+/-- On the repeating path, at `n = 4096` and `delta = 1/20`, the right-hand
+side of the selected-tilt bound for the Gibbs posterior at temperature `64`
+is below `3/10`. -/
+theorem selectedTiltUpperBound_halfPath_lt :
+    selectedTiltUpperBound 4096 (1 / 20)
+        (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+        halfPath < 3 / 10 := by
   have hK := toReal_klDiv_gibbsPosterior_le (volume : Measure I)
     squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096
     (lam := 64) (by norm_num) halfPath
@@ -430,24 +472,67 @@ theorem selected_receipt_at_4096 :
       7134 / 100 := by
     unfold forwardSelectedTiltComplexity
     linarith [selected_confidence_le]
-  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
-    squaredLoss_measurable_uncurry.comp
-      (measurable_id.prodMk measurable_const)
-  have hRhat : (∫ θ, squaredLoss θ halfObservation
-      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
-      1 / 4 := by
-    calc (∫ θ, squaredLoss θ halfObservation
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
-        ≤ ∫ _θ, (1 / 4 : ℝ)
-          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
-          integral_mono
-            (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
-            (integrable_const _) squaredLoss_half_le
-      _ = 1 / 4 := by simp
+  unfold selectedTiltUpperBound
   simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
-    integral_zero, Nat.cast_ofNat] at hbound
-  exact selected_receipt_arithmetic hbound hRhat hA log_4096_nonneg
-    log_4096_le
+    integral_zero, Nat.cast_ofNat]
+  exact selected_receipt_bound_lt halfPath_gibbs_empiricalRisk_le hA
+    log_4096_nonneg log_4096_le
+
+/-- **A checked risk bound with the selected tilt.**  Under the law that
+always returns `1/2`, one event of mass at most `1/20` carries the
+selected-tilt bound for every admissible posterior and every `n ≥ 4`.  The
+repeating path lies off that event.  There, at `n = 4096`, the right-hand
+side of the bound for the Gibbs posterior at temperature `64` is below
+`3/10`, so the risk of that posterior is below `3/10`. -/
+theorem selected_receipt_at_4096 :
+    ∃ E : Set (ℕ → I),
+      MeasurableSet E ∧
+      Measure.infinitePi
+          (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
+        ENNReal.ofReal (1 / 20 : ℝ) ∧
+      (∀ x, x ∉ E → ∀ posterior : Measure I,
+        IsProbabilityMeasure posterior → posterior ≪ (volume : Measure I) →
+        Integrable (llr posterior (volume : Measure I)) posterior →
+        ∀ n : ℕ, 4 ≤ n →
+          (∫ θ, (∫ z, squaredLoss θ z
+                ∂(Measure.dirac halfObservation : Measure I)) ∂posterior) <
+            selectedTiltUpperBound n (1 / 20) posterior x) ∧
+      halfPath ∉ E ∧
+      selectedTiltUpperBound 4096 (1 / 20)
+          (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+          halfPath < 3 / 10 ∧
+      (∫ θ, (∫ z, squaredLoss θ z
+            ∂(Measure.dirac halfObservation : Measure I))
+          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) <
+        3 / 10 := by
+  obtain ⟨E, hEmeas, hEmass, hE⟩ :=
+    squaredLoss_forward_selectedTilt
+      (Measure.dirac halfObservation : Measure I)
+      (delta := (1 : ℝ) / 20) (by norm_num) (by norm_num)
+  have hnot : halfPath ∉ E := halfPath_notMem hEmass
+  haveI : IsProbabilityMeasure
+      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
+    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
+  have hevent : ∀ x, x ∉ E → ∀ posterior : Measure I,
+      IsProbabilityMeasure posterior → posterior ≪ (volume : Measure I) →
+      Integrable (llr posterior (volume : Measure I)) posterior →
+      ∀ n : ℕ, 4 ≤ n →
+        (∫ θ, (∫ z, squaredLoss θ z
+              ∂(Measure.dirac halfObservation : Measure I)) ∂posterior) <
+          selectedTiltUpperBound n (1 / 20) posterior x :=
+    fun x hx posterior hprob hac hint n hn ↦
+      hE x hx posterior hprob hac hint n hn
+  have hbound := hevent halfPath hnot
+    (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+    inferInstance
+    (gibbsPosterior_absolutelyContinuous (volume : Measure I)
+      squaredLoss 4096 64 halfPath)
+    (integrable_llr_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath)
+    4096 (by norm_num)
+  exact ⟨E, hEmeas, hEmass, hevent, hnot, selectedTiltUpperBound_halfPath_lt,
+    lt_trans hbound selectedTiltUpperBound_halfPath_lt⟩
 
 end
 
@@ -492,9 +577,13 @@ open FormalSLT.Examples.CheckGeneralObservationForwardEmpiricalBernstein
 #print axioms log_4096_nonneg
 #print axioms log_4096_le
 #print axioms log_20_le
-#print axioms receipt_arithmetic
+#print axioms receipt_bound_lt
+#print axioms halfPath_gibbs_empiricalRisk_le
+#print axioms halfPath_notMem
+#print axioms halfTiltUpperBound_halfPath_lt
 #print axioms forward_receipt_at_4096
 #print axioms squaredLoss_forward_selectedTilt
 #print axioms selected_confidence_le
-#print axioms selected_receipt_arithmetic
+#print axioms selected_receipt_bound_lt
+#print axioms selectedTiltUpperBound_halfPath_lt
 #print axioms selected_receipt_at_4096
