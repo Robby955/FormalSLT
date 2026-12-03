@@ -808,6 +808,12 @@ empirical risk at each reporting time.
 | `gibbsPosterior_freeEnergy_le` | `PACBayes.GeneralObservationGibbsPosterior` | The Gibbs posterior minimizes `lam * Rhat_n + KL` over posteriors that are absolutely continuous with respect to the prior with integrable log-likelihood ratio |
 | `exists_gibbsPosteriorEmpiricalBernstein_event` | `PACBayes.GeneralObservationGibbsPosterior` | All-sample-size empirical-Bernstein bound for the Gibbs posterior under a general observation law; the temperature may depend on the path and on `n` |
 | `exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg` | `PACBayes.GeneralObservationGibbsPosterior` | Gibbs bound with no divergence term: for `0 <= lam` the complexity is `lam` plus the confidence term |
+| `condExp_coord_prefixFiltration` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | Under the product law, the conditional mean of a function of observation `k` given the first `k` observations is its mean |
+| `exists_generalForwardFixedTiltEmpiricalBernstein_event` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | Forward bound at one tilt for iid observations from a general law: every `n >= 2`, every admissible posterior, confidence term `log(1/delta)` |
+| `exists_generalForwardFixedTiltEmpiricalBernstein_event_closedForm` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | One-tilt forward bound with the posterior-averaged Bessel variance plus `(2 + log n)/(4n)` |
+| `exists_generalForwardEmpiricalBernstein_event` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | Forward bound with a countable catalog of tilts; the tilt may be chosen after looking at the data |
+| `exists_generalForwardEmpiricalBernstein_event_closedForm` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | Catalog forward bound with the posterior-averaged Bessel variance |
+| `exists_generalForwardSelectedTiltEmpiricalBernstein_event` | `PACBayes.GeneralObservationForwardEmpiricalBernstein` | Forward bound with the tilt selected from the geometric catalog: width `(5/2) sqrt(2 A (V + (2 + log n)/(4n))/n) + 2A/n` at every `n >= 4`, with `A = KL + log((r+2)(r+3)/delta)` and `r = Nat.log 4 n` |
 
 ## Conditional sub-Gamma extractor
 

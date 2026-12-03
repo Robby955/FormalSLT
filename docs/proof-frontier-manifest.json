@@ -102,12 +102,12 @@
   },
   "schema": "FormalSLT.proof_frontier.v1",
   "source_counts": {
-    "example_lean_files": 301,
-    "library_and_example_lean_lines": 227773,
-    "library_lean_lines": 189273,
-    "library_modules": 367,
-    "theorem_map_entries": 1173,
-    "theorem_or_lemma_declarations": 8813
+    "example_lean_files": 302,
+    "library_and_example_lean_lines": 229041,
+    "library_lean_lines": 190041,
+    "library_modules": 368,
+    "theorem_map_entries": 1179,
+    "theorem_or_lemma_declarations": 8849
   },
   "theorem_families": [
     {
@@ -4220,6 +4220,42 @@
           "module": "PACBayes.GeneralObservationGibbsPosterior",
           "name": "exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg",
           "summary": "Gibbs bound with no divergence term: for 0 <= lam the complexity is lam plus the confidence term"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "condExp_coord_prefixFiltration",
+          "summary": "Under the product law, the conditional mean of a function of observation k given the first k observations is its mean"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "exists_generalForwardFixedTiltEmpiricalBernstein_event",
+          "summary": "Forward bound at one tilt for iid observations from a general law: every n >= 2, every admissible posterior, confidence term log(1/delta)"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "exists_generalForwardFixedTiltEmpiricalBernstein_event_closedForm",
+          "summary": "One-tilt forward bound with the posterior-averaged Bessel variance plus (2 + log n)/(4n)"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "exists_generalForwardEmpiricalBernstein_event",
+          "summary": "Forward bound with a countable catalog of tilts; the tilt may be chosen after looking at the data"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "exists_generalForwardEmpiricalBernstein_event_closedForm",
+          "summary": "Catalog forward bound with the posterior-averaged Bessel variance"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationForwardEmpiricalBernstein",
+          "name": "exists_generalForwardSelectedTiltEmpiricalBernstein_event",
+          "summary": "Forward bound with the tilt selected from the geometric catalog: width (5/2) sqrt(2 A (V + (2 + log n)/(4n))/n) + 2A/n at every n >= 4, with A = KL + log((r+2)(r+3)/delta) and r = Nat.log 4 n"
         }
       ],
       "name": "Reverse-epoch and all-sample-size empirical-Bernstein PAC-Bayes"

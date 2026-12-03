@@ -20,6 +20,14 @@
   and the Gibbs posterior minimizes `lam * Rhat + KL` over all posteriors.
   A Lean example checks a risk bound below `7/20` for a posterior with a
   density.
+- Added a forward bound for iid observations from an arbitrary law and an
+  arbitrary measurable hypothesis space. At one tilt in `(0,1)` the
+  confidence term is `log(1/delta)` at every sample size, and a countable
+  catalog of tilts lets the tilt be chosen after looking at the data. With
+  the tilt selected from the geometric catalog there is nothing to tune and
+  the width is one square-root expression at every `n >= 4`. The widths use
+  the Bessel variance of the losses. Lean examples check risk bounds below
+  `29/100` and `3/10`.
 - Added a replay benchmark that evaluates the bound at every sample size on
   real-valued streams, including rows resampled from the tracked occupancy
   predictions.
