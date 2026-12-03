@@ -1,65 +1,29 @@
 WEBVTT
 
-00:00.000 --> 00:05.000
-Fixed-time guarantees can fail under repeated monitoring.
-One checked event can cover repeated looks.
+00:00.000 --> 00:05.800
+FormalSLT: mathematical proofs about machine learning, checked step by step by a computer.
+An open-source library written in Lean 4.
 
-00:05.000 --> 00:09.500
-The library then builds outward through VC generalization, PAC-Bayes,
-e-processes, and dependent-data inference.
+00:05.800 --> 00:09.500
+A model's promise is only as good as its proof.
+A promise like "this model is wrong at most 10% of the time" rests on a mathematical theorem.
 
-00:09.500 --> 00:14.000
-One proof stack moves from fixed samples through adaptive selection,
-repeated looks, and dependent paths.
+00:09.500 --> 00:13.500
+The theorem rests on a long proof on paper. Few people check every line.
+If one step of that proof is wrong, the promise has nothing behind it.
 
-00:14.000 --> 00:18.500
-VC growth bounds and metric entropy
-feed complexity estimates.
+00:13.500 --> 00:19.700
+FormalSLT has a computer check the proof.
+The proof is written in Lean, which accepts it only when every single step follows.
 
-00:18.500 --> 00:23.000
-Two checked routes: a VC tail bound
-and a metric-entropy integral bound.
+00:19.700 --> 00:26.200
+One example: watching a model as data arrives.
+FormalSLT proves a ceiling that the picked model's real error stays under, at every step at once.
 
-00:23.000 --> 00:27.500
-PAC-Bayes prices posterior selection
-with relative entropy.
+00:26.200 --> 00:32.000
+The usual 95% method, rechecked at every step: wrong on 35% of 2,000 replays.
+The ceiling proved in FormalSLT: wrong on 0 of 2,000.
 
-00:27.500 --> 00:32.000
-One event covers every allowed posterior and declared tilt;
-the declared bound fails with probability at most delta.
-
-00:32.000 --> 00:36.500
-Confidence sequences and e-processes
-remain valid under repeated looks.
-
-00:36.500 --> 00:41.000
-One event covers every time and every declared choice;
-an e-process exceeds 1/alpha with probability at most alpha.
-
-00:41.000 --> 00:45.500
-Choose from the observed prefix.
-Fix the next score before the next state.
-
-00:45.500 --> 00:50.000
-With a supplied invariant law and Poisson potential,
-the correction connects path evidence to stationary risk.
-
-00:50.000 --> 00:54.500
-One controlled-queue case study: 4,608 coordinates
-reduce to one exact hit-rate parameter.
-
-00:54.500 --> 00:59.000
-For every physical row, total variation equals the hit-rate gap
-inside the declared family; this is not a membership test.
-
-00:59.000 --> 01:03.000
-Four representative theorem anchors: VC ERM, metric entropy,
-anytime PAC-Bayes, and adaptive trajectories.
-
-01:03.000 --> 01:06.000
-Declarations and files are pinned at 501fee4;
-the queue is one application of the library.
-
-01:06.000 --> 01:12.000
-FormalSLT: reusable Lean infrastructure for statistical guarantees,
-from classical generalization to adaptive data.
+00:32.000 --> 00:38.200
+The goal: learning guarantees anyone can verify.
+8,813 checked theorems so far. Open source. github.com/Robby955/FormalSLT

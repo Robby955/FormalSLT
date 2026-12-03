@@ -1,132 +1,74 @@
 #!/usr/bin/env python3
-"""Extract overview-film facts from one exact FormalSLT commit."""
+"""Extract overview-film facts from one exact FormalSLT commit.
+
+Everything the film prints comes from here: the Lean statement on screen, the
+axiom list, the library count, and the replay numbers.  All inputs are read
+with ``git show`` at ``BOUND_SHA``, so the result does not depend on the
+working tree.
+
+``--series PATH`` also writes the curves the film draws.  That file is a
+render input and is not tracked.
+"""
 
 from __future__ import annotations
 
+import argparse
+import csv
+import io
 import json
+import math
+import random
 import re
 import subprocess
+import sys
+import types
 from pathlib import Path
 
 
-BOUND_SHA = "501fee458a539db654097dbec8933427dae9fee9"
+BOUND_SHA = "c1f9fe5601e436e9dc18aadea670323912c594ce"
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = Path(__file__).with_name("facts.json")
 
+THEOREM_FILE = (
+    "FormalSLT/PACBayes/GeneralObservationInfiniteEmpiricalBernsteinStitch.lean"
+)
+THEOREM_NAME = "exists_generalInfiniteEmpiricalBernstein_event"
+THEOREM_QUALIFIED = (
+    "FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch."
+    + THEOREM_NAME
+)
+THEOREM_SHAPES = (
+    r"\(mu\s*:\s*Measure\s+Z\)\s*\[IsProbabilityMeasure\s+mu\]",
+    r"∃\s+E\s*:\s*Set\s*\(ℕ\s*→\s*Z\)",
+    r"Measure\.infinitePi\s*\(fun\s+_\s*:\s*ℕ\s*↦\s*mu\)\s*E\s*≤\s*"
+    r"ENNReal\.ofReal\s+delta",
+    r"∀\s+x,\s*x\s*∉\s*E\s*→\s*∀\s+n\s*:\s*ℕ,\s*2\s*≤\s*n\s*→",
+    r"∀\s+posterior\s*:\s*Measure\s+Θ",
+    r"posterior\s*≪\s*prior",
+    r"\(5\s*/\s*2\s*:\s*ℝ\)\s*\*\s*Real\.sqrt",
+    r"continuousInfiniteEmpiricalBernsteinComplexity",
+)
 
-ANCHORS = [
-    {
-        "label": "Sauer-Shelah and VC ERM",
-        "file": "FormalSLT/VC/BinaryCapstone.lean",
-        "name": "vc_erm_excessRisk_tail_binary_zeroOneLoss",
-    },
-    {
-        "label": "Metric-entropy generalization",
-        "file": "FormalSLT/Rademacher/MetricEntropyGeneralization.lean",
-        "name": "metricEntropy_generalization_mean",
-    },
-    {
-        "label": "Finite sub-Gaussian chaining",
-        "file": "FormalSLT/Covering/FiniteSubGaussianChaining.lean",
-        "name": "finite_chaining_expectation_bound",
-    },
-    {
-        "label": "Anytime PAC-Bayes",
-        "file": "FormalSLT/PACBayes/TimeUniformTiltMixture.lean",
-        "name": "timeUniformPACBayes_tiltMixture_allPosteriors_bound",
-    },
-    {
-        "label": "E-process Type-I control",
-        "file": "FormalSLT/AnytimeValid/EProcess.lean",
-        "name": "eProcess_typeI_control",
-    },
-    {
-        "label": "Adaptive trajectory guarantee",
-        "file": (
-            "FormalSLT/StochasticDynamics/"
-            "TrajectoryEmpiricalBernsteinPACBayesCountable.lean"
-        ),
-        "name": (
-            "exists_trajectoryCountableEmpiricalBernsteinPACBayes_"
-            "allTime_vanishing_event"
-        ),
-    },
-    {
-        "label": "Supplied-Poisson stationary-risk certificate",
-        "file": (
-            "FormalSLT/StochasticDynamics/"
-            "StationaryPoissonPACBayes.lean"
-        ),
-        "name": "exists_stationaryPoissonEmpiricalBernsteinPACBayes_event",
-    },
-    {
-        "label": "Controlled-queue scalar confidence",
-        "file": (
-            "FormalSLT/Applications/"
-            "ControlledQueuePersistenceConfidence.lean"
-        ),
-        "name": "exists_persistenceHitConfidence_event",
-    },
-    {
-        "label": "Controlled-queue exact structured transfer",
-        "file": (
-            "FormalSLT/Applications/"
-            "ControlledQueuePersistenceConfidence.lean"
-        ),
-        "name": "refreshEnvironment_candidate_rowTV_eq_hitDiscrepancy",
-    },
-]
+AXIOM_GATE = "scripts/check_axioms.sh"
+AXIOMS = ("propext", "Classical.choice", "Quot.sound")
+COUNT_BADGE = "docs/badges/theorems.json"
 
-
-STATEMENT_SHAPES = {
-    "vc_erm_excessRisk_tail_binary_zeroOneLoss": (
-        r"binaryClassTrace\s+h\s+z\)\.vcDim\s*≤\s*d",
-        r"\(piMeasure\s+μ\s+n\)\.real",
-        r"≤\s*2\s*\*\s*Real\.exp",
-    ),
-    "metricEntropy_generalization_mean": (
-        r"∫\s+S,\s*genGap\s+μ\s+ℓ\s+S",
-        r"≤\s*8\s*\*\s*Real\.sqrt",
-        r"coveringNumberAtRadius",
-    ),
-    "finite_chaining_expectation_bound": (
-        r"finiteExpectation\s+p\s*\(fun\s+ω\s*=>\s*finiteSup",
-        r"∑\s+j\s+∈\s+Finset\.range\s+m,\s*budget\s+j",
-    ),
-    "timeUniformPACBayes_tiltMixture_allPosteriors_bound": (
-        r"timeUniformPACBayesTiltMixtureAnyPosteriorUpperFailure",
-        r"prior\s+weight\s+X\s+sigma2\s+b\s+lam\s+delta",
-        r"≤\s*delta",
-    ),
-    "eProcess_typeI_control": (
-        r"finiteRunningMax\s+E\s+n\s+ω",
-        r"≤\s*α",
-    ),
-    "exists_trajectoryCountableEmpiricalBernsteinPACBayes_allTime_vanishing_event": (
-        r"∃\s+goodEvent\s*:\s*Set\s*\(ℕ\s*→\s*Z\)",
-        r"trajectoryPosteriorAverageConditionalRisk",
-        r"trajectoryPosteriorEmpiricalPrequentialRisk",
-        r"Filter\.Tendsto",
-    ),
-    "exists_stationaryPoissonEmpiricalBernsteinPACBayes_event": (
-        r"IsInvariantPMF\s+P\s+stationary",
-        r"∃\s+goodEvent\s*:\s*Set\s*\(ℕ\s*→\s*Z\)",
-        r"\(markovPathMeasure\s+P\s+x0\)\.real\s+goodEventᶜ\s*≤\s*delta",
-        r"stationaryPosteriorMarkovRisk",
-        r"empiricalTransitionPosteriorRisk",
-        r"stationaryPoissonEmpiricalBernsteinPACBayesBoundary",
-    ),
-    "exists_persistenceHitConfidence_event": (
-        r"∃\s+goodEvent\s*:\s*Set\s*\(ℕ\s*→\s*Observation\)",
-        r"empiricalPersistenceHitRate",
-        r"persistenceHitRadius",
-    ),
-    "refreshEnvironment_candidate_rowTV_eq_hitDiscrepancy": (
-        r"finitePMFTotalVariation",
-        r"persistenceHitProbability\s+gamma",
-        r"candidatePersistenceHitProbability\s+candidate",
-    ),
-}
+BENCHMARK_FILE = "benchmark/general_observation_empirical_bernstein.py"
+OCCUPANCY_FILE = (
+    "applications/brier_monitor/generated/uci357-monitor-predictions-v1.csv"
+)
+SCENARIO = "occupancy_resampled"
+FIXED_MODEL = "logistic_all_sensor"
+HORIZON = 4096
+DELTA = 0.05
+STREAMS = 2000
+SHOWN_STREAM = 1
+SEED_FORMAT = "film-{index}"
+# The textbook bound is first read here; before it the normal approximation
+# is poor for these losses and would add misses unrelated to repeated looks.
+FIRST_LOOK = 256
+# One-sided 95% normal quantile.
+Z95 = 1.6448536269514722
 
 
 def git(*args: str) -> str:
@@ -151,99 +93,224 @@ def require(pattern: str, source: str, description: str) -> re.Match[str]:
 
 
 def statement_for(file_name: str, declaration_name: str) -> str:
+    """The declaration from ``theorem`` up to, not including, ``:= by``."""
     source = source_at(file_name)
     return require(
-        rf"^theorem\s+{re.escape(declaration_name)}\b"
-        rf"(?P<statement>[\s\S]*?)\s*:=\s*by",
+        rf"^(?P<statement>theorem\s+{re.escape(declaration_name)}\b[\s\S]*?)"
+        rf"\s*:=\s*by",
         source,
         f"complete theorem statement {declaration_name}",
     ).group("statement")
 
 
+def load_benchmark() -> types.ModuleType:
+    """The replay benchmark and its data, both read at ``BOUND_SHA``."""
+    name = "formalslt_overview_benchmark"
+    module = types.ModuleType(name)
+    module.__file__ = str(ROOT / BENCHMARK_FILE)
+    sys.modules[name] = module
+    exec(compile(source_at(BENCHMARK_FILE), BENCHMARK_FILE, "exec"), module.__dict__)
+    table_text = source_at(OCCUPANCY_FILE)
+
+    def occupancy_table() -> list[tuple[int, tuple[int, ...]]]:
+        rows = []
+        for record in csv.DictReader(io.StringIO(table_text, newline="")):
+            outcome = int(record["outcome"])
+            scaled = tuple(
+                int(record[f"{model}_q"]) for model in module.OCCUPANCY_MODELS
+            )
+            if outcome not in (0, 1) or any(
+                not 0 <= q <= module.OCCUPANCY_SCALE for q in scaled
+            ):
+                raise SystemExit("unexpected occupancy row at the bound commit")
+            rows.append((outcome, scaled))
+        if len(rows) != module.OCCUPANCY_ROWS:
+            raise SystemExit("unexpected occupancy row count at the bound commit")
+        return rows
+
+    module._occupancy_table = occupancy_table
+    return module
+
+
+def replay(
+    bench: types.ModuleType, index: int
+) -> list[tuple[int, float | None, float, float]]:
+    """One stream, at every ``n >= 2``.
+
+    Each row is ``(n, textbook, bound, truth)``.  ``textbook`` is the
+    fixed-sample 95% upper bound, by the normal approximation, for the error
+    of ``FIXED_MODEL`` (``None`` before ``FIRST_LOOK``).  ``bound`` is the
+    theorem's right-hand side for the model with the smaller observed error
+    so far, and ``truth`` is that model's population error.
+    """
+    scenario = bench.occupancy_scenario()
+    if scenario.name != SCENARIO:
+        raise SystemExit("unexpected replay scenario at the bound commit")
+    truth = scenario.population_risk
+    prior = scenario.prior
+    fixed = scenario.hypotheses.index(FIXED_MODEL)
+    selection_cost = [
+        bench.kl_divergence(
+            [1.0 if j == k else 0.0 for j in range(len(prior))], prior
+        )
+        for k in range(len(prior))
+    ]
+    rng = random.Random(SEED_FORMAT.format(index=index))
+    totals = [0.0] * len(prior)
+    totals_sq = [0.0] * len(prior)
+    rows = []
+    for n in range(1, HORIZON + 1):
+        losses = scenario.losses(scenario.draw(rng))
+        for k, value in enumerate(losses):
+            totals[k] += value
+            totals_sq[k] += value * value
+        if n < 2:
+            continue
+        rhat = [total / n for total in totals]
+        best = min(range(len(prior)), key=lambda k: (rhat[k], k))
+        bound = bench.bound(
+            n,
+            rhat[best],
+            bench.bessel_variance(totals[best], totals_sq[best], n),
+            selection_cost[best],
+            DELTA,
+        )
+        fixed_bound = None
+        if n >= FIRST_LOOK:
+            variance = bench.bessel_variance(totals[fixed], totals_sq[fixed], n)
+            fixed_bound = rhat[fixed] + Z95 * math.sqrt(variance / n)
+        rows.append((n, fixed_bound, bound, truth[best]))
+    return rows
+
+
+def fixed_truth(bench: types.ModuleType) -> float:
+    scenario = bench.occupancy_scenario()
+    return scenario.population_risk[scenario.hypotheses.index(FIXED_MODEL)]
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--series",
+        type=Path,
+        help="also write the curves the film draws to this untracked file",
+    )
+    return parser.parse_args()
+
+
 def main() -> None:
+    args = parse_args()
     resolved = git("rev-parse", BOUND_SHA).strip()
     if resolved != BOUND_SHA:
         raise SystemExit(f"commit did not resolve exactly: {resolved}")
 
-    for anchor in ANCHORS:
-        statement = statement_for(anchor["file"], anchor["name"])
-        for index, shape in enumerate(STATEMENT_SHAPES[anchor["name"]], 1):
-            require(shape, statement, f"statement shape {anchor['name']} [{index}]")
+    statement = statement_for(THEOREM_FILE, THEOREM_NAME)
+    for index, shape in enumerate(THEOREM_SHAPES, 1):
+        require(shape, statement, f"statement shape {THEOREM_NAME} [{index}]")
 
-    queue_data = source_at("FormalSLT/Applications/ControlledQueueData.lean")
-    physical_states = int(
-        require(
-            r"^abbrev\s+PhysicalState\s*:=\s*Fin\s+([0-9]+)\s*$",
-            queue_data,
-            "controlled-queue physical-state cardinality",
-        ).group(1)
-    )
-    actions = int(
-        require(
-            r"^abbrev\s+Action\s*:=\s*Fin\s+([0-9]+)\s*$",
-            queue_data,
-            "controlled-queue action cardinality",
-        ).group(1)
-    )
-    queue_catalog = source_at(
-        "FormalSLT/Applications/ControlledQueueOPECatalog.lean"
-    )
-    transition_coordinates = int(
-        require(
-            r"theorem\s+queueTransitionCoordinate_card\s*:\s*"
-            r"Fintype\.card\s+\(TransitionCoordinate\s+Observation\)\s*=\s*"
-            r"([0-9]+)",
-            queue_catalog,
-            "controlled-queue transition-coordinate cardinality",
-        ).group(1)
-    )
-    persistence_source = source_at(
-        "FormalSLT/Applications/ControlledQueuePersistenceConfidence.lean"
-    )
+    gate = source_at(AXIOM_GATE)
+    require(re.escape(f'"{THEOREM_QUALIFIED}"'), gate, "theorem in the axiom gate")
     require(
-        r"^def\s+persistenceHitProbability\b[\s\S]*?"
-        r"\(1\s*\+\s*23\s*\*\s*\(gamma\s*:\s*ℝ\)\)\s*/\s*24",
-        persistence_source,
-        "persistence-hit probability formula",
+        r'^ALLOWED=\("propext" "Classical\.choice" "Quot\.sound"\)$',
+        gate,
+        "allowed axioms of the gate",
     )
 
-    anchors_by_label = {anchor["label"]: anchor for anchor in ANCHORS}
-    film_anchor_labels = [
-        "Sauer-Shelah and VC ERM",
-        "Metric-entropy generalization",
-        "Anytime PAC-Bayes",
-        "Adaptive trajectory guarantee",
-    ]
+    count = json.loads(source_at(COUNT_BADGE))["message"]
+    if not re.fullmatch(r"[0-9]{1,3}(,[0-9]{3})*", count):
+        raise SystemExit(f"unexpected theorem count at {BOUND_SHA}: {count}")
+
+    bench = load_benchmark()
+    model_truth = fixed_truth(bench)
+    looks = range(FIRST_LOOK, HORIZON + 1)
+    # Streams whose textbook bound is below the truth at n, and streams where
+    # that has happened at some look up to n.
+    wrong_at = dict.fromkeys(looks, 0)
+    first_wrong = dict.fromkeys(looks, 0)
+    bound_misses = 0
+    shown = None
+    for index in range(1, STREAMS + 1):
+        rows = replay(bench, index)
+        seen = False
+        for n, textbook, _bound, _truth in rows:
+            if textbook is not None and textbook < model_truth:
+                wrong_at[n] += 1
+                if not seen:
+                    first_wrong[n] += 1
+                    seen = True
+        if any(bound <= truth for _n, _f, bound, truth in rows):
+            bound_misses += 1
+        if index == SHOWN_STREAM:
+            shown = rows
+    assert shown is not None
+    wrong_so_far = {}
+    running = 0
+    for n in looks:
+        running += first_wrong[n]
+        wrong_so_far[n] = running
+    last_n, _last_textbook, last_bound, last_truth = shown[-1]
+    assert last_n == HORIZON
+
+    def percent(streams: int) -> str:
+        """Whole percent of the streams, halves rounded up, in integers."""
+        return str((200 * streams + STREAMS) // (2 * STREAMS))
+
     facts = {
-        "schema": "formalslt-overview-v3",
+        "schema": "formalslt-overview-v4",
         "commit": BOUND_SHA,
         "short_commit": BOUND_SHA[:7],
-        "research_map": [
-            "VC theory",
-            "Rademacher complexity",
-            "Metric entropy and chaining",
-            "PAC-Bayes",
-            "Sequential inference",
-            "Dependent data",
-        ],
-        "film_anchors": [anchors_by_label[label] for label in film_anchor_labels],
-        "all_anchors": ANCHORS,
-        "controlled_queue": {
-            "physical_states": physical_states,
-            "actions": actions,
-            "observations": physical_states * actions,
-            "transition_coordinate_sides": 2,
-            "transition_coordinates": transition_coordinates,
-            "hit_probability": "(1 + 23 * gamma) / 24",
-            "scope": "declared refresh family",
-            "row_tv_identity": (
-                "TV(true physical row, candidate physical row) = "
-                "|p_hit(true) - p_hit(candidate)|"
-            ),
+        "theorem": {
+            "file": THEOREM_FILE,
+            "name": THEOREM_NAME,
+            "qualified_name": THEOREM_QUALIFIED,
+            "statement": statement.splitlines(),
+        },
+        "axioms": list(AXIOMS),
+        "library": {"theorems_and_lemmas": count},
+        "replay": {
+            "benchmark": BENCHMARK_FILE,
+            "data": OCCUPANCY_FILE,
+            "scenario": SCENARIO,
+            "horizon": f"{HORIZON:,}",
+            "delta": "0.05",
+            "streams": f"{STREAMS:,}",
+            "seed_format": SEED_FORMAT,
+            "shown_stream": SHOWN_STREAM,
+            "textbook_bound": {
+                "model": FIXED_MODEL,
+                "confidence": "95%",
+                "first_look": FIRST_LOOK,
+                "streams_wrong_at_horizon": f"{wrong_at[HORIZON]:,}",
+                "percent_wrong_at_horizon": percent(wrong_at[HORIZON]),
+                "streams_wrong_at_some_look": f"{wrong_so_far[HORIZON]:,}",
+                "percent_wrong_at_some_look": percent(wrong_so_far[HORIZON]),
+            },
+            "theorem_bound": {
+                "rule": "smaller observed error so far",
+                "first_look": 2,
+                "streams_wrong_at_some_look": f"{bound_misses:,}",
+                "shown_final": f"{last_bound:.3f}",
+                "shown_final_truth": f"{last_truth:.3f}",
+            },
         },
     }
-    OUTPUT.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+    OUTPUT.write_text(
+        json.dumps(facts, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     print(f"wrote {OUTPUT.relative_to(ROOT)} from {BOUND_SHA}")
+
+    if args.series is not None:
+        series = {
+            "commit": BOUND_SHA,
+            "streams": STREAMS,
+            "looks": [
+                [n, wrong_at[n] / STREAMS, wrong_so_far[n] / STREAMS] for n in looks
+            ],
+            "shown": [[n, bound, truth] for n, _f, bound, truth in shown],
+        }
+        args.series.parent.mkdir(parents=True, exist_ok=True)
+        args.series.write_text(json.dumps(series) + "\n", encoding="utf-8")
+        print(f"wrote {args.series}")
 
 
 if __name__ == "__main__":

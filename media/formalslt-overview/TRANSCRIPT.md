@@ -1,76 +1,51 @@
 # FormalSLT overview transcript
 
-The film uses a sparse original score and carries its explanation on screen;
-this transcript provides an accessible, searchable version.
+The film is silent and carries its text on screen. This transcript gives the
+same content for search and screen readers. Times are minutes and seconds.
 
-## 00:00.000 · FormalSLT
+## 00:00 · FormalSLT
 
-Fixed-time guarantees can fail under repeated monitoring. One checked event
-can cover repeated looks. FormalSLT builds reusable Lean proof infrastructure
-outward from that interface across classical generalization, adaptive
-selection, and dependent data. This does not claim end-to-end verification of
-deployed ML systems.
+Mathematical proofs about machine learning, checked step by step by a
+computer. An open-source library written in Lean 4.
 
-## 00:05.000 · One proof stack across statistical regimes
+## 00:06 · A model's promise is only as good as its proof
 
-The current theorem range covers VC theory, Rademacher complexity, metric entropy and
-chaining, PAC-Bayes, sequential inference, and dependent data. These are parts
-of one mathematical stack moving from fixed samples through adaptive selection,
-repeated looks, and dependent paths.
+Three cards appear in a row. A promise, "This model is wrong at most 10% of
+the time," rests on a mathematical theorem, which rests on a long proof on
+paper. Few people check every line. If one step of that proof is wrong, the
+promise has nothing behind it.
 
-## 00:14.000 · From capacity to generalization
+## 00:14 · FormalSLT has a computer check the proof
 
-VC growth bounds and metric entropy feed complexity estimates. Those estimates
-lead to finite-sample learning guarantees. Two checked bound shapes appear on
-screen. The VC route: the probability that the excess risk of empirical risk
-minimization exceeds $4\sqrt{2d\log(en/d)/n}+2\varepsilon$ is at most
-$2e^{-\varepsilon^2n/8}$. The entropy route bounds the expected generalization
-gap by $8\sqrt{2/n}$ times the theorem's entropy integral. The diagram is a map
-of reusable results, not a claim that every arrow is one theorem.
+The third card changes: the proof is written in Lean, and every step is
+machine-checked. Lean accepts a proof only when every single step follows.
+FormalSLT is a growing library of proofs checked this way.
 
-## 00:23.000 · Choose after seeing the data
+## 00:20 · One example: watching a model as data arrives
 
-PAC-Bayes starts from a prior and prices posterior selection by relative
-entropy. The checked event covers every posterior allowed by the theorem, so a
-posterior may be chosen after seeing the data. The bound fails for some
-allowed posterior with probability at most `δ`.
+Two forecasting models are scored on each new data point, and the better one
+is picked every time. FormalSLT proves a ceiling that the picked model's real
+error stays under, at every step at once. A chart draws the ceiling on one
+stream as the data points grow to 4,096. It ends at 0.097, above the real
+error of 0.061. The usual 95% method, rechecked at every step, is wrong at
+some step on 35% of 2,000 replays, which is 695 of them. The ceiling proved in
+FormalSLT is wrong on 0 of 2,000. The ceiling is the right-hand side of the
+theorem `exists_generalInfiniteEmpiricalBernstein_event`, checked by Lean 4.
 
-## 00:32.000 · Keep looking. Keep the guarantee.
+## 00:32 · The goal: learning guarantees anyone can verify
 
-Confidence sequences and e-processes are built for repeated looks. Each look
-lands inside the band. One event covers every time and every declared choice
-in the theorem. For an e-process, the running maximum reaches `1/α` with
-probability at most `α`.
+One checked foundation for the mathematics of learning, where results can be
+combined, reused and extended. 8,813 checked theorems so far, on
+generalization, model selection, monitoring over time and dependent data.
+Open source under the MIT license. Built on Lean 4 and Mathlib.
+github.com/Robby955/FormalSLT
 
-## 00:41.000 · Guarantees under dependent data
+## What is proved and what is computed
 
-For dependent observations, the posterior and tilt may use the observed
-prefix, while the next score is fixed before the next state arrives. In the
-finite-state setting shown here, with a supplied invariant law and Poisson
-potential, the correction connects pathwise evidence to stationary risk.
-
-## 00:50.000 · One worked case study
-
-The controlled queue is one application. A generic transition comparison has
-4,608 coordinates. Inside a declared one-parameter refresh family, it reduces
-to one hit rate, $p_{\mathrm{hit}}(\gamma)=(1+23\gamma)/24$. Lean proves the
-exact transfer identity
-$\lVert P_\gamma(x,a,\cdot)-P_{\gamma_c}(x,a,\cdot)\rVert_{\mathrm{TV}}
-=|p_{\mathrm{hit}}(\gamma)-p_{\mathrm{hit}}(\gamma_c)|$ for every physical row. The result
-assumes that family; it is not a test of family membership.
-
-## 00:59.000 · Representative checked interfaces
-
-The film shows four representative checked declarations: VC empirical-risk
-minimization (`vc_erm_excessRisk_tail_binary_zeroOneLoss`), metric-entropy
-generalization (`metricEntropy_generalization_mean`), anytime PAC-Bayes
-(`timeUniformPACBayes_tiltMixture_allPosteriors_bound`), and the adaptive
-trajectory guarantee
-(`exists_trajectoryCountableEmpiricalBernsteinPACBayes_allTime_vanishing_event`).
-The declarations and files are recorded in `facts.json` at the pinned source
-revision. The queue is one application of this wider library.
-
-## 01:06.000 · FormalSLT
-
-Reusable Lean infrastructure for statistical guarantees, from classical
-generalization to adaptive data.
+The ceiling's inequality is a Lean theorem, for every sample size of at least
+2. The chart and the counts are computed by `extract_facts.py` from the replay
+benchmark and the tracked occupancy predictions at commit `c1f9fe5`, with
+fixed seeds, and are recorded in `facts.json`. They are measurements on 2,000
+simulated streams. The usual method is the observed error plus 1.645 standard
+errors, read at every step from the 256th. The promise on the first card is
+an illustration of what such a promise looks like.

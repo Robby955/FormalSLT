@@ -1,111 +1,165 @@
 #!/usr/bin/env python3
-"""Fast source-level regressions for the FormalSLT overview film."""
+"""Fast source-level checks for the FormalSLT overview film."""
 
 from __future__ import annotations
 
 import ast
 import configparser
+import hashlib
+import json
+import re
 import unittest
 from pathlib import Path
 
 
 MEDIA_ROOT = Path(__file__).resolve().parent
+ROOT = MEDIA_ROOT.parents[1]
 FILM_SOURCE = MEDIA_ROOT / "formalslt_overview.py"
 RENDER_SCRIPT = MEDIA_ROOT / "render.sh"
 RECEIPT_WRITER = MEDIA_ROOT / "write_render_receipt.py"
-MAIN_CONFIG = MEDIA_ROOT / "manim.cfg"
-SOCIAL_CONFIG = MEDIA_ROOT / "manim-social.cfg"
+RECEIPT = MEDIA_ROOT / "render-receipt.json"
+CONFIG = MEDIA_ROOT / "manim.cfg"
+CAPTIONS = MEDIA_ROOT / "delivery" / "formalslt-overview.vtt"
+TRANSCRIPT = MEDIA_ROOT / "TRANSCRIPT.md"
+SITE_PAGE = ROOT / "docs" / "site" / "index.html"
+SITE_ASSETS = ROOT / "docs" / "site" / "assets"
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def seconds(stamp: str) -> float:
+    minutes, rest = stamp.split(":")
+    return 60 * int(minutes) + float(rest)
 
 
 class OverviewSourceTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.source = FILM_SOURCE.read_text(encoding="utf-8")
+        cls.tree = ast.parse(cls.source)
+        cls.facts = json.loads((MEDIA_ROOT / "facts.json").read_text(encoding="utf-8"))
+        cls.replay = cls.facts["replay"]
+        cls.textbook = cls.replay["textbook_bound"]
 
-    def test_source_parses(self) -> None:
-        ast.parse(self.source)
+    def constant(self, name: str) -> object:
+        for node in self.tree.body:
+            if isinstance(node, ast.Assign) and any(
+                isinstance(target, ast.Name) and target.id == name
+                for target in node.targets
+            ):
+                return ast.literal_eval(node.value)
+        raise AssertionError(f"{name} is not a module constant of the film source")
 
-    def test_equations_are_real_tex(self) -> None:
-        self.assertIn("MathTex(latex", self.source)
-        for expected in (
-            r"\mathbb{P}",
-            r"\operatorname{gap}",
-            r"\mathrm{KL}",
-            r"p_{\mathrm{hit}}",
-            r"\left\lVert P_{\gamma}",
+    def film_seconds(self) -> float:
+        return sum(sum(shot.values()) for shot in self.constant("TIMINGS").values())
+
+    def test_printed_facts_are_not_typed_into_the_film(self) -> None:
+        for value in (
+            self.facts["library"]["theorems_and_lemmas"],
+            self.facts["short_commit"],
+            self.facts["theorem"]["name"],
+            self.replay["streams"],
+            self.replay["theorem_bound"]["shown_final"],
         ):
-            self.assertIn(expected, self.source)
+            self.assertNotIn(value, self.source)
 
-    def test_known_pseudo_math_never_returns(self) -> None:
-        for forbidden in (
-            "P[ excess risk",
-            "E[ generalization gap",
-            "p_hit(",
-            "TV(row",
-            "4√(",
-            "·exp(",
-            "formula_chip",
-            "formula_row",
-        ):
-            self.assertNotIn(forbidden, self.source)
-
-    def test_text_and_equations_do_not_cross_fade_through_each_other(self) -> None:
-        tree = ast.parse(self.source)
+    def test_text_never_fades_through_other_text(self) -> None:
         offenders: list[int] = []
-        for node in ast.walk(tree):
+        for node in ast.walk(self.tree):
             if not isinstance(node, ast.Call):
                 continue
             if not isinstance(node.func, ast.Attribute) or node.func.attr != "play":
                 continue
-            animation_names = {
+            names = {
                 child.func.id
                 for child in ast.walk(node)
                 if isinstance(child, ast.Call) and isinstance(child.func, ast.Name)
             }
-            if {"FadeIn", "FadeOut"} <= animation_names:
+            if {"FadeIn", "FadeOut"} <= names:
                 offenders.append(node.lineno)
-        self.assertEqual(
-            offenders,
-            [],
-            f"split FadeOut/FadeIn into sequential plays at lines {offenders}",
-        )
+        self.assertEqual(offenders, [], f"split the fades at lines {offenders}")
 
-    def test_delivery_requires_sparse_original_soundtrack(self) -> None:
+    def test_every_render_uses_the_full_canvas(self) -> None:
+        render_source = RENDER_SCRIPT.read_text(encoding="utf-8")
+        resolutions = set(re.findall(r"--resolution (\S+)", render_source))
+        self.assertEqual(resolutions, {"1920,1080"})
+        self.assertIn("require_full_canvas()", self.source)
+        self.assertIn('rm -rf -- "$MEDIA_DIR/texts"', render_source)
+
+    def test_delivery_is_silent(self) -> None:
         render_source = RENDER_SCRIPT.read_text(encoding="utf-8")
         receipt_source = RECEIPT_WRITER.read_text(encoding="utf-8")
-        self.assertIn("compose_soundtrack.py", render_source)
-        self.assertIn("loudnorm=I=-22:LRA=7:TP=-3.5", render_source)
-        self.assertIn("-map 0:v:0 -map 0:a:0", render_source)
-        self.assertIn("exactly one AAC soundtrack", receipt_source)
-        self.assertIn("ebur128=peak=true", receipt_source)
-        self.assertIn("((6.0, 10.0) if role == \"main\" else (5.0, 9.0))", receipt_source)
+        self.assertIn("-map 0:v:0 -an", render_source)
+        self.assertIn("must not contain an audio or other stream", receipt_source)
 
-    def test_social_cut_is_authored_and_rendered_natively_at_four_by_five(self) -> None:
+    def test_render_caches_stay_inside_ignored_directories(self) -> None:
         parser = configparser.ConfigParser()
-        parser.read(SOCIAL_CONFIG)
+        parser.read(CONFIG)
         cli = parser["CLI"]
-        self.assertEqual(cli.getint("pixel_width"), 1080)
-        self.assertEqual(cli.getint("pixel_height"), 1350)
-        self.assertEqual(cli.getfloat("frame_width"), 6.4)
-        self.assertEqual(cli.getfloat("frame_height"), 8.0)
-        render_source = RENDER_SCRIPT.read_text(encoding="utf-8")
-        receipt_source = RECEIPT_WRITER.read_text(encoding="utf-8")
-        self.assertIn("manim-social.cfg", render_source)
-        self.assertIn("1080,1350", render_source)
-        self.assertIn('(1080, 1350)', receipt_source)
-        social_source = self.source.split("class FormalSLTSocial", 1)[1].split(
-            "class FormalSLTPoster", 1
-        )[0]
-        self.assertIn("assert_social_geometry()", social_source)
-        self.assertNotIn(r"p_{\mathrm{hit}}", social_source)
+        self.assertEqual(cli["media_dir"], "media/formalslt-overview/media")
+        self.assertEqual(cli["tex_dir"], "{media_dir}/Tex")
+        self.assertEqual(cli["text_dir"], "{media_dir}/texts")
 
-    def test_render_caches_stay_inside_ignored_media_directories(self) -> None:
-        for config_path in (MAIN_CONFIG, SOCIAL_CONFIG):
-            parser = configparser.ConfigParser()
-            parser.read(config_path)
-            cli = parser["CLI"]
-            self.assertEqual(cli["tex_dir"], "{media_dir}/Tex")
-            self.assertEqual(cli["text_dir"], "{media_dir}/texts")
+    def test_captions_cover_the_film_in_order(self) -> None:
+        cues = re.findall(
+            r"^(\d\d:\d\d\.\d{3}) --> (\d\d:\d\d\.\d{3})$",
+            CAPTIONS.read_text(encoding="utf-8"),
+            flags=re.MULTILINE,
+        )
+        self.assertGreaterEqual(len(cues), 4)
+        clock = 0.0
+        for start, end in cues:
+            self.assertAlmostEqual(seconds(start), clock, places=3)
+            self.assertGreater(seconds(end), seconds(start))
+            clock = seconds(end)
+        self.assertAlmostEqual(clock, self.film_seconds(), places=3)
+
+    def test_written_text_repeats_the_extracted_facts(self) -> None:
+        streams = self.replay["streams"]
+        some_look = f"{self.textbook['percent_wrong_at_some_look']}%"
+        count = self.facts["library"]["theorems_and_lemmas"]
+        captions = CAPTIONS.read_text(encoding="utf-8")
+        transcript = TRANSCRIPT.read_text(encoding="utf-8")
+        site = SITE_PAGE.read_text(encoding="utf-8")
+        for text in (captions, transcript):
+            for value in (streams, some_look, count):
+                self.assertIn(value, text)
+        for value in (
+            self.facts["theorem"]["name"],
+            self.facts["short_commit"],
+            self.textbook["streams_wrong_at_some_look"],
+            self.replay["horizon"],
+            self.replay["theorem_bound"]["shown_final"],
+            self.replay["theorem_bound"]["shown_final_truth"],
+        ):
+            self.assertIn(value, transcript)
+        for value in (streams, some_look):
+            self.assertIn(value, site)
+        self.assertIn(f"{round(self.film_seconds())}-second", site)
+        self.assertIn(f"{round(self.film_seconds())} seconds", site)
+
+    def test_receipt_matches_the_committed_files(self) -> None:
+        receipt = json.loads(RECEIPT.read_text(encoding="utf-8"))
+        self.assertEqual(receipt["fact_commit"], self.facts["commit"])
+        for name, entry in receipt["source"].items():
+            self.assertEqual(sha256(ROOT / name), entry["sha256"], name)
+        assets = {asset["role"]: asset for asset in receipt["assets"]}
+        self.assertEqual(set(assets), {"main", "poster"})
+        for asset in assets.values():
+            self.assertEqual(sha256(ROOT / asset["path"]), asset["sha256"])
+        self.assertAlmostEqual(
+            float(assets["main"]["duration_seconds"]), self.film_seconds(), delta=0.1
+        )
+        for site_name, role in (
+            ("formalslt-overview.mp4", "main"),
+            ("formalslt-overview-poster.jpg", "poster"),
+        ):
+            self.assertEqual(sha256(SITE_ASSETS / site_name), assets[role]["sha256"])
+        self.assertEqual(
+            sha256(SITE_ASSETS / "formalslt-overview.vtt"), sha256(CAPTIONS)
+        )
 
 
 if __name__ == "__main__":
