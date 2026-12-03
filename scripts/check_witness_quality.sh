@@ -97,6 +97,15 @@ classify_witness() {
 #      delta = 1/2, correction below 1/2, and theorem-produced RHS below 1;
 #      gaussianPosterior_goodPath_exists gives a path outside the event;
 #      no data-dependent continuous-posterior selection claim)
+#   exists_generalInfiniteEmpiricalBernstein_event /
+#     realObservation_nonVacuous_receipt
+#     (any probability measure on the unit interval, the same Gaussian product
+#      fair-Boolean prior and posterior, KL = 1/32, squared loss
+#      (prediction - z)^2 attaining both endpoints, every nonempty-sample
+#      posterior empirical risk <= 1/2, n = 2^20, delta = 1/2, correction
+#      below 1/2, and theorem-produced RHS below 1;
+#      realObservation_goodPath_exists gives a path outside the event;
+#      no data-dependent posterior selection claim)
 #   vcPacBayesBernsteinPosteriorRisk_bound
 #   empiricalBernstein_confidence_sequence_uniformPrior
 #   FormalSLT.Concentration.NamedTails.bernstein_tail (two-sided, Rademacher witness)
@@ -273,6 +282,7 @@ HEADLINE_WITNESSES=(
   "examples/CheckFiniteEmpiricalBernsteinSqrt.lean"
   "examples/CheckInfiniteEmpiricalBernsteinStitch.lean"
   "examples/CheckContinuousInfiniteEmpiricalBernsteinGaussianWitness.lean"
+  "examples/CheckGeneralObservationInfiniteEmpiricalBernsteinWitness.lean"
   "examples/CheckFiniteJointMeanVariancePACBayes.lean"
   "examples/CheckFiniteJointMeanVarianceResidual.lean"
   "examples/CheckCountableJointMeanVariancePACBayes.lean"
