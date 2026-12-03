@@ -155,3 +155,53 @@ The default run writes:
 
 - `benchmark/output/empirical_bernstein_flagship.csv`
 - `benchmark/output/empirical_bernstein_flagship.md`
+
+## General-observation empirical-Bernstein replay
+
+`general_observation_empirical_bernstein.py` replays the all-sample-size
+empirical-Bernstein PAC-Bayes bound for a general observation law,
+`FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch.exists_generalInfiniteEmpiricalBernstein_event`,
+on streams of real-valued observations with squared loss:
+
+- `uniform`: observations uniform on `[0,1]` and constant predictors;
+- `slope`: a covariate and a response on the unit square, predictors
+  `theta * x`;
+- `occupancy_resampled`: rows drawn with replacement from the tracked UCI
+  occupancy prediction file, with its two forecasting models as hypotheses and
+  the Brier loss.
+
+Each scenario has an exactly known population risk. On every stream the bound
+is evaluated at every sample size from 2 to the horizon, for the prior, for a
+point mass on the empirical risk minimizer, and for a Gibbs posterior, each
+chosen after looking at the data. The report compares the bound with the truth
+and counts the streams on which the bound failed at any sample size.
+
+```bash
+python3 benchmark/general_observation_empirical_bernstein.py --self-test
+python3 benchmark/general_observation_empirical_bernstein.py --quick
+python3 benchmark/general_observation_empirical_bernstein.py
+python3 benchmark/general_observation_empirical_bernstein.py --check
+```
+
+By default the script replays 200 independent streams per scenario to horizon
+4,096 with `delta = 0.05` and seed `20261202`, in about half a minute. It
+writes:
+
+- `benchmark/output/general_observation_empirical_bernstein.csv`
+- `benchmark/output/general_observation_empirical_bernstein.md`
+
+`--check` reruns the default configuration and compares it with the tracked
+CSV file. The Python test suite runs the same comparison.
+
+To evaluate the bound on your own summaries, import `bound(n, rhat, vhat, kl,
+delta)`. `rhat` and `vhat` are the posterior averages of each hypothesis's
+sample mean and Bessel sample variance over the first `n` losses, and `kl` is
+the Kullback-Leibler divergence of the posterior from the prior. The theorem
+needs iid observations, a loss in `[0,1]` that is jointly measurable in the
+hypothesis and the observation, a prior fixed before the data, and `n >= 2`.
+
+The replay is floating-point evidence about one transcription of the theorem.
+It covers a finite horizon and three posterior rules, so a failure count of
+zero is consistent with the theorem and does not verify its probability
+statement. The `occupancy_resampled` draws are iid by construction; the
+chronological occupancy stream is not modelled as iid here.
