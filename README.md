@@ -33,13 +33,12 @@ uses the same theorem to check a Brier-risk upper bound of 0.073268 over
 
 <p align="center">
   <a href="https://robby955.github.io/FormalSLT/#overview-film">
-    <img src="media/formalslt-overview/delivery/formalslt-overview-poster.jpg" width="960" alt="FormalSLT overview film: one bound at every sample size">
+    <img src="media/formalslt-overview/delivery/formalslt-overview-poster.jpg" width="960" alt="FormalSLT overview film: mathematical proofs about machine learning, checked by a computer">
   </a>
 </p>
 
-Thirty-eight seconds on one result: a confidence bound that stays valid when
-it is read after every observation, with its Lean statement and axiom report
-on screen.
+Thirty-eight seconds in plain words: what FormalSLT is, why it exists, how it
+works, and one example from the library.
 
 [Play the film](https://robby955.github.io/FormalSLT/#overview-film) ·
 [Transcript](./media/formalslt-overview/TRANSCRIPT.md) ·

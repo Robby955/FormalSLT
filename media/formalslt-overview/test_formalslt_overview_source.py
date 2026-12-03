@@ -53,15 +53,7 @@ class OverviewSourceTests(unittest.TestCase):
         raise AssertionError(f"{name} is not a module constant of the film source")
 
     def film_seconds(self) -> float:
-        problem, answer = self.constant("PROBLEM"), self.constant("ANSWER")
-        proof, close = self.constant("PROOF"), self.constant("CLOSE")
-        notes = len(self.constant("NOTES"))
-        per_note = proof["note"] + proof["read"]
-        fixed = sum(v for k, v in proof.items() if k not in ("note", "read"))
-        return (
-            sum(problem.values()) + sum(answer.values())
-            + fixed + notes * per_note + sum(close.values())
-        )
+        return sum(sum(shot.values()) for shot in self.constant("TIMINGS").values())
 
     def test_printed_facts_are_not_typed_into_the_film(self) -> None:
         for value in (
@@ -70,7 +62,6 @@ class OverviewSourceTests(unittest.TestCase):
             self.facts["theorem"]["name"],
             self.replay["streams"],
             self.replay["theorem_bound"]["shown_final"],
-            *self.facts["axioms"],
         ):
             self.assertNotIn(value, self.source)
 
@@ -128,20 +119,18 @@ class OverviewSourceTests(unittest.TestCase):
     def test_written_text_repeats_the_extracted_facts(self) -> None:
         streams = self.replay["streams"]
         some_look = f"{self.textbook['percent_wrong_at_some_look']}%"
-        one_look = f"{self.textbook['percent_wrong_at_horizon']}%"
         count = self.facts["library"]["theorems_and_lemmas"]
         captions = CAPTIONS.read_text(encoding="utf-8")
         transcript = TRANSCRIPT.read_text(encoding="utf-8")
         site = SITE_PAGE.read_text(encoding="utf-8")
         for text in (captions, transcript):
-            for value in (streams, some_look, one_look, count, *self.facts["axioms"]):
+            for value in (streams, some_look, count):
                 self.assertIn(value, text)
         for value in (
             self.facts["theorem"]["name"],
-            self.facts["theorem"]["file"],
             self.facts["short_commit"],
-            self.textbook["streams_wrong_at_horizon"],
             self.textbook["streams_wrong_at_some_look"],
+            self.replay["horizon"],
             self.replay["theorem_bound"]["shown_final"],
             self.replay["theorem_bound"]["shown_final_truth"],
         ):
@@ -149,6 +138,7 @@ class OverviewSourceTests(unittest.TestCase):
         for value in (streams, some_look):
             self.assertIn(value, site)
         self.assertIn(f"{round(self.film_seconds())}-second", site)
+        self.assertIn(f"{round(self.film_seconds())} seconds", site)
 
     def test_receipt_matches_the_committed_files(self) -> None:
         receipt = json.loads(RECEIPT.read_text(encoding="utf-8"))

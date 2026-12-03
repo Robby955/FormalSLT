@@ -1,29 +1,29 @@
 WEBVTT
 
-00:00.000 --> 00:05.700
-A 95% bound is built for one look.
-A textbook 95% confidence bound on a model's error, replayed on 2,000 data streams.
+00:00.000 --> 00:05.800
+FormalSLT: mathematical proofs about machine learning, checked step by step by a computer.
+An open-source library written in Lean 4.
 
-00:05.700 --> 00:09.400
-One look, at n = 4,096: wrong on 6% of streams.
-Every look from n = 256: wrong at least once on 35%.
+00:05.800 --> 00:09.500
+A model's promise is only as good as its proof.
+A promise like "this model is wrong at most 10% of the time" rests on a mathematical theorem.
 
-00:09.400 --> 00:16.900
-One bound. Every sample size.
-With probability at least 95%, the chosen model's true error stays under the bound at every n at once.
+00:09.500 --> 00:13.500
+The theorem rests on a long proof on paper. Few people check every line.
+If one step of that proof is wrong, the promise has nothing behind it.
 
-00:16.900 --> 00:21.100
-Same 2,000 streams, every n from 2 to 4,096: wrong on 0.
-The bound's formula is a theorem checked by Lean 4.
+00:13.500 --> 00:19.700
+FormalSLT has a computer check the proof.
+The proof is written in Lean, which accepts it only when every single step follows.
 
-00:21.100 --> 00:29.400
-The guarantee is a theorem. Lean 4 checked the proof.
-Any distribution of the data. One bad event of probability at most delta. Outside it, every n of at least 2 and every posterior.
+00:19.700 --> 00:26.200
+One example: watching a model as data arrives.
+FormalSLT proves a ceiling that the picked model's real error stays under, at every step at once.
 
-00:29.400 --> 00:33.100
-The proof depends on Lean's three standard axioms:
-propext, Classical.choice, Quot.sound.
+00:26.200 --> 00:32.000
+The usual 95% method, rechecked at every step: wrong on 35% of 2,000 replays.
+The ceiling proved in FormalSLT: wrong on 0 of 2,000.
 
-00:33.100 --> 00:38.000
-FormalSLT. Statistical learning theory, checked in Lean 4.
-8,813 theorems and lemmas. github.com/Robby955/FormalSLT
+00:32.000 --> 00:38.200
+The goal: learning guarantees anyone can verify.
+8,813 checked theorems so far. Open source. github.com/Robby955/FormalSLT

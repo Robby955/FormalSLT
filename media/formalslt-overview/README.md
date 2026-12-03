@@ -1,9 +1,8 @@
 # FormalSLT overview film
 
-A 38-second silent film about one result: an empirical-Bernstein PAC-Bayes
-bound that holds at every sample size at once, for observations with any
-distribution. It has four shots: the problem, the answer, the Lean statement
-with its axiom report, and the close.
+A 38-second silent film that says in plain words what FormalSLT is, why it
+exists and how it works, with one example from the library. It has five shots:
+what it is, why, how, one example, and the goal.
 
 ## Where the content comes from
 
@@ -15,8 +14,9 @@ It then replays 2,000 streams with fixed seeds and writes `facts.json`. CI
 reruns the extractor and fails if `facts.json` changes. The film source prints
 only what `facts.json` and the series file contain.
 
-The inequality on screen is a Lean theorem. The percentages, counts and curves
-are floating-point measurements on simulated streams.
+The ceiling in the example is the right-hand side of a Lean theorem. The
+percentage, the counts and the curve are floating-point measurements on
+simulated streams.
 
 ## Render
 
@@ -42,7 +42,7 @@ versions and the hashes of the sources and outputs.
 
 ## Files
 
-- `formalslt_overview.py`: the four shots and the poster.
+- `formalslt_overview.py`: the five shots and the poster.
 - `extract_facts.py`, `facts.json`: the extractor and what it found.
 - `TRANSCRIPT.md`, `delivery/formalslt-overview.vtt`: the text of the film.
 - `delivery/`: the film and the poster that the README and the site show.

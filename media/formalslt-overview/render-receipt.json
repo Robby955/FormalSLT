@@ -3,8 +3,8 @@
   "fact_commit": "c1f9fe5601e436e9dc18aadea670323912c594ce",
   "source": {
     "media/formalslt-overview/TRANSCRIPT.md": {
-      "sha256": "634c54088dd5277bc54d77bea40ead804bf7d1aa705cf8a17ef323d014dcd6ad",
-      "bytes": 2545
+      "sha256": "afba6440601b8c58b99c96d9dfd75b5056b8313e6e6cf9cd2baacfad3fee350c",
+      "bytes": 2509
     },
     "media/formalslt-overview/extract_facts.py": {
       "sha256": "53d76cdf4a52945b900377744324dae2c1e22fee5d32b8c35084cdb8203c0aed",
@@ -15,8 +15,8 @@
       "bytes": 2947
     },
     "media/formalslt-overview/formalslt_overview.py": {
-      "sha256": "eac719f4a131ec581411197347762faed8c4955d4ba099307c38abc8a4b2289d",
-      "bytes": 20003
+      "sha256": "d244c28868b346cbaa0fdcd6b8107d9f4abff3ef124f572d39e18c32ff648034",
+      "bytes": 19910
     },
     "media/formalslt-overview/manim.cfg": {
       "sha256": "ab1b6be12c7dbe7319d1f6211cd7a25bb47bc6559b04cad14197b7c9becf9fa5",
@@ -31,36 +31,36 @@
       "bytes": 14
     },
     "media/formalslt-overview/test_formalslt_overview_source.py": {
-      "sha256": "b2fd3c77ca7ba813178decee860b651a0b9d602b20180edf0254e7c33a5e3606",
-      "bytes": 7323
+      "sha256": "80cafe5284523e3e275032a707c5441840454df78baf5e7e92edfda70b669247",
+      "bytes": 6818
     },
     "media/formalslt-overview/write_render_receipt.py": {
       "sha256": "306fa1dd3581ae1d71f472dab2868d8b6efd8afd8b0fcff524c33d4b33bec851",
       "bytes": 6541
     },
     "media/formalslt-overview/delivery/formalslt-overview.vtt": {
-      "sha256": "6dfff37b3edc1d975fc751654ae6d9bcaff12c20c748b2c75636312ffc0d8c59",
-      "bytes": 1033
+      "sha256": "4ebdedfcc192a2e975fde3dae15c14d5d402932c45d96429ce3b85bbe7f0c1df",
+      "bytes": 1127
     }
   },
   "assets": [
     {
       "role": "main",
       "path": "media/formalslt-overview/delivery/formalslt-overview.mp4",
-      "sha256": "896dc8ff737506cb5ff3119799902fdabd82d610679e57dbb19dacb82ff2bc8b",
-      "bytes": 2117152,
+      "sha256": "9855db3f6cbb6da644c8ea7a84503b68a46ba9ebbe3d702ad5215f1c610116d9",
+      "bytes": 1413988,
       "codec": "h264",
       "width": 1920,
       "height": 1080,
       "r_frame_rate": "30/1",
       "pix_fmt": "yuv420p",
-      "duration_seconds": "38.000000"
+      "duration_seconds": "38.200000"
     },
     {
       "role": "poster",
       "path": "media/formalslt-overview/delivery/formalslt-overview-poster.jpg",
-      "sha256": "3190e85c349fce20d2b3bf2064347e27fa30b8432d80a1f44a284b26297edc0c",
-      "bytes": 103090,
+      "sha256": "e665acc406b38901c8e9b6c6f23c44c0927b57e0fb2df6e956a45769ca8c1efa",
+      "bytes": 38544,
       "codec": "mjpeg",
       "width": 1200,
       "height": 675
