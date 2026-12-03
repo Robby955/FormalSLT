@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import importlib.util
 import math
 import random
@@ -27,6 +28,9 @@ COMPLEXITY = (
     / "ContinuousInfiniteEmpiricalBernsteinStitch.lean"
 )
 BESSEL = REPO_ROOT / "FormalSLT" / "Statistics" / "ClassicalEstimation.lean"
+ENDPOINT_EXAMPLE = (
+    REPO_ROOT / "examples" / "CheckGeneralObservationFiniteHypothesis.lean"
+)
 
 
 def _load():
@@ -246,6 +250,38 @@ def test_tracked_output_matches_a_fresh_run():
         assert summary.horizon == bench.DEFAULT_HORIZON
         assert summary.streams_with_violation == 0
         assert summary.min_slack > 0.0
+
+
+def test_lean_endpoint_covers_the_tracked_occupancy_row():
+    """The Lean endpoint example uses thresholds above the tracked medians.
+
+    `twoModel_endpoint_at_4096` assumes an observed mean of at most
+    `611/10000` and a Bessel variance of at most `278/10000` for two models at
+    `n = 4096` and `delta = 1/20`, and concludes a mean below `97/1000`.
+    """
+    source = _flat(ENDPOINT_EXAMPLE.read_text(encoding="utf-8"))
+    assert "theorem twoModel_endpoint_at_4096" in source
+    assert "611 / 10000 →" in source and "278 / 10000 →" in source
+    assert "(∫ z, modelScore k z ∂mu) < 97 / 1000" in source
+    with (
+        bench.DEFAULT_OUT_DIR / "general_observation_empirical_bernstein.csv"
+    ).open(newline="", encoding="utf-8") as handle:
+        rows = [
+            row
+            for row in csv.DictReader(handle)
+            if (row["scenario"], row["rule"], row["n"])
+            == ("occupancy_resampled", "erm", "4096")
+        ]
+    assert len(rows) == 1
+    row = rows[0]
+    assert float(row["median_empirical_risk"]) <= 611 / 10000
+    assert float(row["median_variance"]) <= 278 / 10000
+    assert math.isclose(float(row["median_kl"]), math.log(2.0), rel_tol=1e-12)
+    # The endpoint arithmetic, with the complexity ceiling used in Lean.
+    ceiling = 611 / 10000 + 2.5 * math.sqrt(278 / 10000 * 11.33 / 4096)
+    ceiling += 5 * 11.33 / 4096
+    assert bench.complexity(4096, 0.05, math.log(2.0)) <= 11.33
+    assert float(row["median_bound"]) <= ceiling < 97 / 1000
 
 
 def test_compare_with_tracked_reports_a_changed_value(tmp_path):

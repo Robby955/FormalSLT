@@ -193,6 +193,14 @@ writes:
 `--check` reruns the default configuration and compares it with the tracked
 CSV file. The Python test suite runs the same comparison.
 
+The hypothesis classes in the replay are finite, so its rows are instances of
+`FormalSLT.PACBayes.GeneralObservationFiniteHypothesis.exists_finiteHypothesisEmpiricalBernstein_event`.
+The rows for the empirical risk minimizer are instances of
+`exists_uniformSelectedHypothesisEmpiricalBernstein_event`, where the selected
+hypothesis pays `log K`. `examples/CheckGeneralObservationFiniteHypothesis.lean`
+checks one numerical endpoint in Lean from summaries rounded up from the
+resampled occupancy row at `n = 4096`.
+
 To evaluate the bound on your own summaries, import `bound(n, rhat, vhat, kl,
 delta)`. `rhat` and `vhat` are the posterior averages of each hypothesis's
 sample mean and Bessel sample variance over the first `n` losses, and `kl` is

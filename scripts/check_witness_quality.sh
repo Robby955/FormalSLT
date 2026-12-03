@@ -106,6 +106,13 @@ classify_witness() {
 #      below 1/2, and theorem-produced RHS below 1;
 #      realObservation_goodPath_exists gives a path outside the event;
 #      no data-dependent posterior selection claim)
+#   exists_uniformSelectedHypothesisEmpiricalBernstein_event /
+#     twoModel_endpoint_premises_met
+#     (two models scored in the unit interval, uniform prior, selected model
+#      pays log 2, n = 4096, delta = 1/20; under the point law at the score
+#      pair (1/20, 9/10) the repeating path lies off the event, the first
+#      model has observed mean 1/20 and Bessel variance 0, and the
+#      theorem-produced bound on its mean score is below 97/1000)
 #   vcPacBayesBernsteinPosteriorRisk_bound
 #   empiricalBernstein_confidence_sequence_uniformPrior
 #   FormalSLT.Concentration.NamedTails.bernstein_tail (two-sided, Rademacher witness)
@@ -283,6 +290,7 @@ HEADLINE_WITNESSES=(
   "examples/CheckInfiniteEmpiricalBernsteinStitch.lean"
   "examples/CheckContinuousInfiniteEmpiricalBernsteinGaussianWitness.lean"
   "examples/CheckGeneralObservationInfiniteEmpiricalBernsteinWitness.lean"
+  "examples/CheckGeneralObservationFiniteHypothesis.lean"
   "examples/CheckFiniteJointMeanVariancePACBayes.lean"
   "examples/CheckFiniteJointMeanVarianceResidual.lean"
   "examples/CheckCountableJointMeanVariancePACBayes.lean"
