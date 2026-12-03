@@ -16,7 +16,8 @@
   selects between two models.
 - Added the same bound for the Gibbs posterior on an arbitrary hypothesis
   space, with a temperature that may depend on the data and the sample size.
-  For a nonnegative temperature `lam` the divergence term is at most `lam`.
+  For a nonnegative temperature `lam` the divergence term is at most `lam`,
+  and the Gibbs posterior minimizes `lam * Rhat + KL` over all posteriors.
   A Lean example checks a risk bound below `7/20` for a posterior with a
   density.
 - Added a replay benchmark that evaluates the bound at every sample size on

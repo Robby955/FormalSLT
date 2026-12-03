@@ -226,6 +226,7 @@ THEOREMS=(
   "FormalSLT.PACBayes.GeneralObservationFiniteHypothesis.exists_uniformSelectedHypothesisEmpiricalBernstein_event"
   "FormalSLT.PACBayes.GeneralObservationGibbsPosterior.toReal_klDiv_tilted_of_mem_Icc"
   "FormalSLT.PACBayes.GeneralObservationGibbsPosterior.toReal_klDiv_gibbsPosterior"
+  "FormalSLT.PACBayes.GeneralObservationGibbsPosterior.gibbsPosterior_freeEnergy_le"
   "FormalSLT.PACBayes.GeneralObservationGibbsPosterior.exists_gibbsPosteriorEmpiricalBernstein_event"
   "FormalSLT.PACBayes.GeneralObservationGibbsPosterior.exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg"
   "FormalSLT.PACBayes.CountableJointMeanVariancePACBayes.countableJointMeanVarianceMasterMixture_nonneg"

@@ -5,6 +5,7 @@ Authors: Robby Sneiderman
 -/
 
 import FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch
+import FormalSLT.PACBayes.ContinuousChangeOfMeasure
 import Mathlib.MeasureTheory.Measure.Tilted
 import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 
@@ -22,6 +23,9 @@ and states the resulting bound.
   is integrable, and its Kullback-Leibler divergence is
   `∫ f d(prior.tilted f) - log ∫ exp f d(prior)`.  For `a ≤ f ≤ b` the
   divergence is at most `b - a`.
+* `gibbsPosterior_freeEnergy_le`: the Gibbs posterior minimizes
+  `lam * Rhat_n + KL` over all posteriors that are absolutely continuous with
+  respect to the prior and have an integrable log-likelihood ratio.
 * `exists_gibbsPosteriorEmpiricalBernstein_event`: one event of mass at most
   `delta` serves every sample size `n ≥ 2` and every real `lam`.  The
   temperature is quantified after the path and the sample size, so it may
@@ -47,6 +51,7 @@ open scoped ENNReal
 open FormalSLT.Statistics
 open FormalSLT.Statistics.ClassicalEstimation
 open FormalSLT.PACBayes.InfiniteProductMeasureBridge
+open FormalSLT.PACBayes.ContinuousChangeOfMeasure
 open FormalSLT.PACBayes.ContinuousInfiniteEmpiricalBernsteinStitch
 open FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch
 
@@ -151,6 +156,24 @@ theorem toReal_klDiv_tilted_le
     calc a = Real.log (Real.exp a) := (Real.log_exp a).symm
       _ ≤ Real.log (∫ θ, Real.exp (f θ) ∂prior) :=
           Real.log_le_log (Real.exp_pos a) hnormalizer
+  rw [toReal_klDiv_tilted_of_mem_Icc prior hf hfb]
+  linarith
+
+/-- **A bounded tilt minimizes the free energy.**  For a bounded measurable
+`f`, the tilted measure minimizes `KL(rho, prior) - ∫ f d(rho)` over the
+probability measures `rho` that are absolutely continuous with respect to the
+prior and have an integrable log-likelihood ratio. -/
+theorem tilted_freeEnergy_le
+    (prior : Measure Θ) [IsProbabilityMeasure prior] {f : Θ → ℝ}
+    (hf : Measurable f) {a b : ℝ} (hfb : ∀ θ, f θ ∈ Set.Icc a b)
+    (rho : Measure Θ) [IsProbabilityMeasure rho] (hrho : rho ≪ prior)
+    (hllr : Integrable (llr rho prior) rho) :
+    (InformationTheory.klDiv (prior.tilted f) prior).toReal -
+        (∫ θ, f θ ∂prior.tilted f) ≤
+      (InformationTheory.klDiv rho prior).toReal - ∫ θ, f θ ∂rho := by
+  have hdv := continuous_donsker_varadhan rho prior hrho f
+    (integrable_exp_of_mem_Icc prior hf hfb)
+    (integrable_of_mem_Icc rho hf hfb) hllr
   rw [toReal_klDiv_tilted_of_mem_Icc prior hf hfb]
   linarith
 
@@ -294,6 +317,32 @@ theorem toReal_klDiv_gibbsPosterior_le
     (measurable_gibbsTilt hell_meas n lam x)
     (gibbsTilt_mem_Icc_of_nonneg hell n hlam x)
   unfold gibbsPosterior
+  linarith
+
+/-- **The Gibbs posterior minimizes `lam * Rhat_n + KL`.**  Among the
+probability measures that are absolutely continuous with respect to the prior
+and have an integrable log-likelihood ratio, the Gibbs posterior has the
+smallest value of `lam` times the average empirical risk plus the
+Kullback-Leibler divergence from the prior. -/
+theorem gibbsPosterior_freeEnergy_le
+    (prior : Measure Θ) [IsProbabilityMeasure prior] {ell : Θ → Z → ℝ}
+    (hell_meas : Measurable (Function.uncurry ell))
+    (hell : ∀ θ z, ell θ z ∈ Set.Icc (0 : ℝ) 1) (n : ℕ) (lam : ℝ)
+    (x : ℕ → Z)
+    (rho : Measure Θ) [IsProbabilityMeasure rho] (hrho : rho ≪ prior)
+    (hllr : Integrable (llr rho prior) rho) :
+    lam * (∫ θ, sampleMean (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))
+          ∂gibbsPosterior prior ell n lam x) +
+        (InformationTheory.klDiv
+          (gibbsPosterior prior ell n lam x) prior).toReal ≤
+      lam * (∫ θ, sampleMean (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))
+          ∂rho) +
+        (InformationTheory.klDiv rho prior).toReal := by
+  have h := tilted_freeEnergy_le prior
+    (measurable_gibbsTilt hell_meas n lam x)
+    (gibbsTilt_mem_Icc_abs hell n lam x) rho hrho hllr
+  unfold gibbsPosterior
+  simp only [gibbsTilt, integral_const_mul] at h
   linarith
 
 /-! ### The bound -/

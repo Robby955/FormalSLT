@@ -233,6 +233,7 @@ open FormalSLT.Examples.CheckGeneralObservationGibbsPosterior
 #check @exists_gibbsPosteriorEmpiricalBernstein_event
 #check @exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg
 #check @toReal_klDiv_gibbsPosterior
+#check @gibbsPosterior_freeEnergy_le
 
 #print axioms integrable_exp_of_mem_Icc
 #print axioms integrable_of_mem_Icc
@@ -241,6 +242,7 @@ open FormalSLT.Examples.CheckGeneralObservationGibbsPosterior
 #print axioms integrable_llr_tilted_of_mem_Icc
 #print axioms toReal_klDiv_tilted_of_mem_Icc
 #print axioms toReal_klDiv_tilted_le
+#print axioms tilted_freeEnergy_le
 #print axioms sampleMean_mem_Icc
 #print axioms measurable_sampleMean_loss
 #print axioms measurable_gibbsTilt
@@ -251,6 +253,7 @@ open FormalSLT.Examples.CheckGeneralObservationGibbsPosterior
 #print axioms integrable_llr_gibbsPosterior
 #print axioms toReal_klDiv_gibbsPosterior
 #print axioms toReal_klDiv_gibbsPosterior_le
+#print axioms gibbsPosterior_freeEnergy_le
 #print axioms exists_gibbsPosteriorEmpiricalBernstein_event
 #print axioms exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg
 #print axioms squaredLoss_measurable_uncurry
