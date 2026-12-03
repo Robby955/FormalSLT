@@ -65,8 +65,8 @@ def jointMeanVarianceScore (n : ℕ) (mu : Measure Z) (ell : Z → ℝ)
 
 For iid observations from an arbitrary probability measure and a measurable
 `[0,1]`-valued loss, the exponential of the normalized joint score has
-expectation at most one, for every `t ≥ 0` and every `eta ≥ 0` in the range
-where the variance coefficient is nonnegative. -/
+expectation at most one, for every sample size `n ≥ 2`, every `t ≥ 0` and
+every `eta ≥ 0` in the range where the variance coefficient is nonnegative. -/
 theorem jointMeanVarianceScore_expectation_le_one
     (mu : Measure Z) [IsProbabilityMeasure mu]
     {n : ℕ} {t eta : ℝ} (hn : 2 ≤ n)
