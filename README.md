@@ -148,11 +148,11 @@ import FormalSLT.StochasticDynamics
 import FormalSLT.VC
 ```
 
-To install v0.3.0, add the tagged dependency to your Lake project.
+To install v0.4.0, add the tagged dependency to your Lake project.
 
 ```lean
 require «formal-slt» from git
-  "https://github.com/Robby955/FormalSLT.git" @ "v0.3.0"
+  "https://github.com/Robby955/FormalSLT.git" @ "v0.4.0"
 ```
 
 For unreleased work, pin a full commit SHA that you have reviewed rather than
@@ -166,7 +166,7 @@ lake exe cache get
 lake build
 ```
 
-[v0.3.0 release notes](./docs/releases/v0.3.0.md) ·
+[v0.4.0 release notes](./docs/releases/v0.4.0.md) ·
 [Published releases](https://github.com/Robby955/FormalSLT/releases)
 
 ## Repository layout
@@ -203,9 +203,9 @@ make downstream
 - [Literature notes](./docs/LITERATURE.md)
 - [Source map](./docs/references.md)
 
-To cite the v0.3.0 software, use Robert Sneiderman (2026),
-*FormalSLT: Formal Statistical Learning Theory in Lean 4*, version 0.3.0.
-[Tagged source](https://github.com/Robby955/FormalSLT/tree/v0.3.0) ·
+To cite the v0.4.0 software, use Robert Sneiderman (2026),
+*FormalSLT: Formal Statistical Learning Theory in Lean 4*, version 0.4.0.
+[Tagged source](https://github.com/Robby955/FormalSLT/tree/v0.4.0) ·
 [Citation metadata](./CITATION.cff)
 
 ## Contributing

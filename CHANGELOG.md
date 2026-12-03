@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.4.0
 
 - Extended the all-sample-size empirical-Bernstein PAC-Bayes bound from
   finite-valued observations to IID observations from any probability
@@ -35,6 +35,11 @@
   one event, the guarantee of the theorem, that the exhibited path lies off
   the event, and a rational ceiling on the right-hand side of the bound at
   that path. The risk bound follows from these three.
+- Replaced the overview film with a 38-second introduction in plain words.
+  The README now opens by saying what the library is.
+
+The [v0.4.0 release notes](docs/releases/v0.4.0.md) give the main theorem,
+the downstream example, the replay command and compatibility details.
 
 ## v0.3.0
 
@@ -106,7 +111,7 @@ verification, and scope boundaries.
   complexity, VC theory, concentration, PAC-Bayes, stability, and initial
   sequential-inference interfaces.
 
-[Unreleased]: https://github.com/Robby955/FormalSLT/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Robby955/FormalSLT/compare/v0.4.0...HEAD
 [v0.3.0]: https://github.com/Robby955/FormalSLT/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/Robby955/FormalSLT/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/Robby955/FormalSLT/tree/v0.1.0
