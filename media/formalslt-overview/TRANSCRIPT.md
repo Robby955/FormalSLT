@@ -1,76 +1,49 @@
 # FormalSLT overview transcript
 
-The film uses a sparse original score and carries its explanation on screen;
-this transcript provides an accessible, searchable version.
+The film is silent and carries its text on screen. This transcript gives the
+same content for search and screen readers. Times are minutes and seconds.
 
-## 00:00.000 · FormalSLT
+## 00:00 · A 95% bound is built for one look
 
-Fixed-time guarantees can fail under repeated monitoring. One checked event
-can cover repeated looks. FormalSLT builds reusable Lean proof infrastructure
-outward from that interface across classical generalization, adaptive
-selection, and dependent data. This does not claim end-to-end verification of
-deployed ML systems.
+A textbook 95% confidence bound on a model's error is replayed on 2,000 data
+streams. The bound is the observed error plus 1.645 standard errors, the
+normal approximation, for one forecasting model on rows resampled from UCI
+occupancy predictions. Two curves grow with the number of observations seen,
+from 256 to 4,096. The share of streams where the bound is wrong at the
+current look ends at 6%. The share where it has been wrong at some look so
+far climbs to 35%. Read once at n = 4,096, the bound is wrong on 117 streams.
+Read at every n from 256, it is wrong at least once on 695 streams.
 
-## 00:05.000 · One proof stack across statistical regimes
+## 00:09 · One bound. Every sample size.
 
-The current theorem range covers VC theory, Rademacher complexity, metric entropy and
-chaining, PAC-Bayes, sequential inference, and dependent data. These are parts
-of one mathematical stack moving from fixed samples through adaptive selection,
-repeated looks, and dependent paths.
+After every observation the better of two forecasting models is picked. With
+probability at least 95%, the true error of the pick stays under the bound at
+every n at once. A curve shows the bound on one stream of 4,096 rows. It
+falls as n grows and reaches 0.097 at n = 4,096, above the true error of
+0.061. On the same 2,000 streams, at every n from 2 to 4,096, the bound is
+wrong on 0. The curve is the theorem's formula evaluated in floating point
+with delta = 0.05. The formula is the right-hand side of
+`exists_generalInfiniteEmpiricalBernstein_event`.
 
-## 00:14.000 · From capacity to generalization
+## 00:21 · The guarantee is a theorem. Lean 4 checked the proof.
 
-VC growth bounds and metric entropy feed complexity estimates. Those estimates
-lead to finite-sample learning guarantees. Two checked bound shapes appear on
-screen. The VC route: the probability that the excess risk of empirical risk
-minimization exceeds $4\sqrt{2d\log(en/d)/n}+2\varepsilon$ is at most
-$2e^{-\varepsilon^2n/8}$. The entropy route bounds the expected generalization
-gap by $8\sqrt{2/n}$ times the theorem's entropy integral. The diagram is a map
-of reusable results, not a claim that every arrow is one theorem.
+The screen shows the Lean statement from
+`FormalSLT/PACBayes/GeneralObservationInfiniteEmpiricalBernsteinStitch.lean`
+with six readings beside it. The data may have any distribution. There is one
+bad event, of probability at most delta. Outside it the inequality holds at
+every n of at least 2 and for every posterior: the true error is below the
+bound from the chart. The axiom report follows. The theorem depends on
+`propext`, `Classical.choice` and `Quot.sound`, Lean's three standard axioms.
 
-## 00:23.000 · Choose after seeing the data
+## 00:33 · FormalSLT
 
-PAC-Bayes starts from a prior and prices posterior selection by relative
-entropy. The checked event covers every posterior allowed by the theorem, so a
-posterior may be chosen after seeing the data. The bound fails for some
-allowed posterior with probability at most `δ`.
+Statistical learning theory, checked in Lean 4. 8,813 theorems and lemmas at
+commit `c1f9fe5`. github.com/Robby955/FormalSLT
 
-## 00:32.000 · Keep looking. Keep the guarantee.
+## What is proved and what is computed
 
-Confidence sequences and e-processes are built for repeated looks. Each look
-lands inside the band. One event covers every time and every declared choice
-in the theorem. For an e-process, the running maximum reaches `1/α` with
-probability at most `α`.
-
-## 00:41.000 · Guarantees under dependent data
-
-For dependent observations, the posterior and tilt may use the observed
-prefix, while the next score is fixed before the next state arrives. In the
-finite-state setting shown here, with a supplied invariant law and Poisson
-potential, the correction connects pathwise evidence to stationary risk.
-
-## 00:50.000 · One worked case study
-
-The controlled queue is one application. A generic transition comparison has
-4,608 coordinates. Inside a declared one-parameter refresh family, it reduces
-to one hit rate, $p_{\mathrm{hit}}(\gamma)=(1+23\gamma)/24$. Lean proves the
-exact transfer identity
-$\lVert P_\gamma(x,a,\cdot)-P_{\gamma_c}(x,a,\cdot)\rVert_{\mathrm{TV}}
-=|p_{\mathrm{hit}}(\gamma)-p_{\mathrm{hit}}(\gamma_c)|$ for every physical row. The result
-assumes that family; it is not a test of family membership.
-
-## 00:59.000 · Representative checked interfaces
-
-The film shows four representative checked declarations: VC empirical-risk
-minimization (`vc_erm_excessRisk_tail_binary_zeroOneLoss`), metric-entropy
-generalization (`metricEntropy_generalization_mean`), anytime PAC-Bayes
-(`timeUniformPACBayes_tiltMixture_allPosteriors_bound`), and the adaptive
-trajectory guarantee
-(`exists_trajectoryCountableEmpiricalBernsteinPACBayes_allTime_vanishing_event`).
-The declarations and files are recorded in `facts.json` at the pinned source
-revision. The queue is one application of this wider library.
-
-## 01:06.000 · FormalSLT
-
-Reusable Lean infrastructure for statistical guarantees, from classical
-generalization to adaptive data.
+The inequality on screen is a Lean theorem, for every sample size of at least
+2 and every posterior. The percentages, the counts and both charts are
+computed by `extract_facts.py` from the replay benchmark and the tracked
+occupancy predictions at one commit, with fixed seeds, and are recorded in
+`facts.json`. They are measurements on 2,000 simulated streams.

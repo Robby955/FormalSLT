@@ -1,92 +1,70 @@
 {
-  "schema": "formalslt-overview-v3",
-  "commit": "501fee458a539db654097dbec8933427dae9fee9",
-  "short_commit": "501fee4",
-  "research_map": [
-    "VC theory",
-    "Rademacher complexity",
-    "Metric entropy and chaining",
-    "PAC-Bayes",
-    "Sequential inference",
-    "Dependent data"
+  "schema": "formalslt-overview-v4",
+  "commit": "c1f9fe5601e436e9dc18aadea670323912c594ce",
+  "short_commit": "c1f9fe5",
+  "theorem": {
+    "file": "FormalSLT/PACBayes/GeneralObservationInfiniteEmpiricalBernsteinStitch.lean",
+    "name": "exists_generalInfiniteEmpiricalBernstein_event",
+    "qualified_name": "FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch.exists_generalInfiniteEmpiricalBernstein_event",
+    "statement": [
+      "theorem exists_generalInfiniteEmpiricalBernstein_event",
+      "    (mu : Measure Z) [IsProbabilityMeasure mu]",
+      "    (prior : Measure Θ) [IsProbabilityMeasure prior] {ell : Θ → Z → ℝ}",
+      "    (hell_meas : Measurable (Function.uncurry ell))",
+      "    (hell : ∀ θ z, ell θ z ∈ Set.Icc (0 : ℝ) 1)",
+      "    {delta : ℝ} (hdelta : 0 < delta) (hdelta_one : delta < 1) :",
+      "    ∃ E : Set (ℕ → Z),",
+      "      MeasurableSet E ∧",
+      "      Measure.infinitePi (fun _ : ℕ ↦ mu) E ≤ ENNReal.ofReal delta ∧",
+      "      ∀ x, x ∉ E → ∀ n : ℕ, 2 ≤ n →",
+      "        ∀ posterior : Measure Θ, IsProbabilityMeasure posterior →",
+      "          posterior ≪ prior →",
+      "          Integrable (llr posterior prior) posterior →",
+      "          (∫ θ, (∫ z, ell θ z ∂mu) ∂posterior) <",
+      "            (∫ θ, sampleMean (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))",
+      "              ∂posterior) +",
+      "              (5 / 2 : ℝ) * Real.sqrt",
+      "                ((∫ θ, sampleVarianceBessel",
+      "                    (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))",
+      "                  ∂posterior) *",
+      "                  continuousInfiniteEmpiricalBernsteinComplexity",
+      "                    n delta prior posterior / (n : ℝ)) +",
+      "              5 * continuousInfiniteEmpiricalBernsteinComplexity",
+      "                n delta prior posterior / (n : ℝ)"
+    ]
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
   ],
-  "film_anchors": [
-    {
-      "label": "Sauer-Shelah and VC ERM",
-      "file": "FormalSLT/VC/BinaryCapstone.lean",
-      "name": "vc_erm_excessRisk_tail_binary_zeroOneLoss"
+  "library": {
+    "theorems_and_lemmas": "8,813"
+  },
+  "replay": {
+    "benchmark": "benchmark/general_observation_empirical_bernstein.py",
+    "data": "applications/brier_monitor/generated/uci357-monitor-predictions-v1.csv",
+    "scenario": "occupancy_resampled",
+    "horizon": "4,096",
+    "delta": "0.05",
+    "streams": "2,000",
+    "seed_format": "film-{index}",
+    "shown_stream": 1,
+    "textbook_bound": {
+      "model": "logistic_all_sensor",
+      "confidence": "95%",
+      "first_look": 256,
+      "streams_wrong_at_horizon": "117",
+      "percent_wrong_at_horizon": "6",
+      "streams_wrong_at_some_look": "695",
+      "percent_wrong_at_some_look": "35"
     },
-    {
-      "label": "Metric-entropy generalization",
-      "file": "FormalSLT/Rademacher/MetricEntropyGeneralization.lean",
-      "name": "metricEntropy_generalization_mean"
-    },
-    {
-      "label": "Anytime PAC-Bayes",
-      "file": "FormalSLT/PACBayes/TimeUniformTiltMixture.lean",
-      "name": "timeUniformPACBayes_tiltMixture_allPosteriors_bound"
-    },
-    {
-      "label": "Adaptive trajectory guarantee",
-      "file": "FormalSLT/StochasticDynamics/TrajectoryEmpiricalBernsteinPACBayesCountable.lean",
-      "name": "exists_trajectoryCountableEmpiricalBernsteinPACBayes_allTime_vanishing_event"
+    "theorem_bound": {
+      "rule": "smaller observed error so far",
+      "first_look": 2,
+      "streams_wrong_at_some_look": "0",
+      "shown_final": "0.097",
+      "shown_final_truth": "0.061"
     }
-  ],
-  "all_anchors": [
-    {
-      "label": "Sauer-Shelah and VC ERM",
-      "file": "FormalSLT/VC/BinaryCapstone.lean",
-      "name": "vc_erm_excessRisk_tail_binary_zeroOneLoss"
-    },
-    {
-      "label": "Metric-entropy generalization",
-      "file": "FormalSLT/Rademacher/MetricEntropyGeneralization.lean",
-      "name": "metricEntropy_generalization_mean"
-    },
-    {
-      "label": "Finite sub-Gaussian chaining",
-      "file": "FormalSLT/Covering/FiniteSubGaussianChaining.lean",
-      "name": "finite_chaining_expectation_bound"
-    },
-    {
-      "label": "Anytime PAC-Bayes",
-      "file": "FormalSLT/PACBayes/TimeUniformTiltMixture.lean",
-      "name": "timeUniformPACBayes_tiltMixture_allPosteriors_bound"
-    },
-    {
-      "label": "E-process Type-I control",
-      "file": "FormalSLT/AnytimeValid/EProcess.lean",
-      "name": "eProcess_typeI_control"
-    },
-    {
-      "label": "Adaptive trajectory guarantee",
-      "file": "FormalSLT/StochasticDynamics/TrajectoryEmpiricalBernsteinPACBayesCountable.lean",
-      "name": "exists_trajectoryCountableEmpiricalBernsteinPACBayes_allTime_vanishing_event"
-    },
-    {
-      "label": "Supplied-Poisson stationary-risk certificate",
-      "file": "FormalSLT/StochasticDynamics/StationaryPoissonPACBayes.lean",
-      "name": "exists_stationaryPoissonEmpiricalBernsteinPACBayes_event"
-    },
-    {
-      "label": "Controlled-queue scalar confidence",
-      "file": "FormalSLT/Applications/ControlledQueuePersistenceConfidence.lean",
-      "name": "exists_persistenceHitConfidence_event"
-    },
-    {
-      "label": "Controlled-queue exact structured transfer",
-      "file": "FormalSLT/Applications/ControlledQueuePersistenceConfidence.lean",
-      "name": "refreshEnvironment_candidate_rowTV_eq_hitDiscrepancy"
-    }
-  ],
-  "controlled_queue": {
-    "physical_states": 24,
-    "actions": 2,
-    "observations": 48,
-    "transition_coordinate_sides": 2,
-    "transition_coordinates": 4608,
-    "hit_probability": "(1 + 23 * gamma) / 24",
-    "scope": "declared refresh family",
-    "row_tv_identity": "TV(true physical row, candidate physical row) = |p_hit(true) - p_hit(candidate)|"
   }
 }

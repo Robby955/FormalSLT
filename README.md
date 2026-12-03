@@ -33,20 +33,17 @@ uses the same theorem to check a Brier-risk upper bound of 0.073268 over
 
 <p align="center">
   <a href="https://robby955.github.io/FormalSLT/#overview-film">
-    <img src="media/formalslt-overview/delivery/formalslt-overview-poster.jpg" width="960" alt="FormalSLT overview film">
+    <img src="media/formalslt-overview/delivery/formalslt-overview-poster.jpg" width="960" alt="FormalSLT overview film: one bound at every sample size">
   </a>
 </p>
 
-Fixed-time guarantees can fail under repeated monitoring; one checked event
-can cover repeated looks. The repo-wide film starts there, then maps reusable proof
-infrastructure across VC and Rademacher theory, chaining, PAC-Bayes,
-e-processes, and dependent-data inference. It establishes the platform and its
-current interfaces; it does not claim end-to-end verification of an ML system.
+Thirty-eight seconds on one result: a confidence bound that stays valid when
+it is read after every observation, with its Lean statement and axiom report
+on screen.
 
-[Play the responsive film](https://robby955.github.io/FormalSLT/#overview-film) ·
+[Play the film](https://robby955.github.io/FormalSLT/#overview-film) ·
 [Transcript](./media/formalslt-overview/TRANSCRIPT.md) ·
-[Manim source](./media/formalslt-overview/) ·
-[Pinned v0.2.0 film receipt](https://github.com/Robby955/FormalSLT/blob/v0.2.0/media/formalslt-overview/render-receipt.json)
+[Source and receipt](./media/formalslt-overview/)
 
 ## Results
 

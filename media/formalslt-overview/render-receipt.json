@@ -1,324 +1,72 @@
 {
-  "schema": "formalslt-overview-render-receipt-v4",
-  "fact_commit": "501fee458a539db654097dbec8933427dae9fee9",
+  "schema": "formalslt-overview-render-receipt-v5",
+  "fact_commit": "c1f9fe5601e436e9dc18aadea670323912c594ce",
   "source": {
     "media/formalslt-overview/TRANSCRIPT.md": {
-      "sha256": "435312392f0c664a441ce27cc847d545bd5baf9467dbfcbcd50d7dc7b5fb455d",
-      "bytes": 3657
-    },
-    "media/formalslt-overview/compose_soundtrack.py": {
-      "sha256": "b3481233a4e1278169264f488915c38def0b1312749096e52d51cdd68cca8e65",
-      "bytes": 13634
+      "sha256": "634c54088dd5277bc54d77bea40ead804bf7d1aa705cf8a17ef323d014dcd6ad",
+      "bytes": 2545
     },
     "media/formalslt-overview/extract_facts.py": {
-      "sha256": "17be0780e0082190edd8b021d5700721032842e61ed09e4eee4e8e11c5b66157",
-      "bytes": 8370
+      "sha256": "53d76cdf4a52945b900377744324dae2c1e22fee5d32b8c35084cdb8203c0aed",
+      "bytes": 11109
     },
     "media/formalslt-overview/facts.json": {
-      "sha256": "8e4be99e525f527701fa10e518c9eab685c217d1fb0251de729659fd03ca7d12",
-      "bytes": 3243
+      "sha256": "ff03d07e0c5e8bb5c7a0fbf47b307e6174457525006808f8f0c5d14025987f91",
+      "bytes": 2947
     },
     "media/formalslt-overview/formalslt_overview.py": {
-      "sha256": "e1cc784783a2d4a6a61c27e3e4d79cff16d9f5380a236c85ebb53bad2c05dbd9",
-      "bytes": 49491
+      "sha256": "eac719f4a131ec581411197347762faed8c4955d4ba099307c38abc8a4b2289d",
+      "bytes": 20003
     },
     "media/formalslt-overview/manim.cfg": {
-      "sha256": "49abc85ef0c982487dc83d88261b2a2bb1702d010b1f5141b4fa9123be623bed",
+      "sha256": "ab1b6be12c7dbe7319d1f6211cd7a25bb47bc6559b04cad14197b7c9becf9fa5",
       "bytes": 429
     },
-    "media/formalslt-overview/manim-social.cfg": {
-      "sha256": "3d323525d14f1dc57c6b5d4d5de26c7f5864a522fa77ad7fe9bfedfba972dc4c",
-      "bytes": 473
-    },
     "media/formalslt-overview/render.sh": {
-      "sha256": "482b7c22b9a7f4d01147cdf69ad2ba26d6833aefa2bc89806448b9a708d03829",
-      "bytes": 8624
+      "sha256": "ec7b446765fa6be31106a68fc4fdd83d6d41bfaa954cfbc9eb5931af733272b1",
+      "bytes": 5587
     },
     "media/formalslt-overview/requirements.txt": {
       "sha256": "018d1a7c4387abe1555f6a6e45a93098b3ef198fd8cbcb4d713a935e2aee7ff4",
       "bytes": 14
     },
-    "media/formalslt-overview/test_compose_soundtrack.py": {
-      "sha256": "f5f2b6b0b3b42f6a9a626280e630059007a5d630c4d8ea2a3bdc73b34368b4e6",
-      "bytes": 5935
-    },
     "media/formalslt-overview/test_formalslt_overview_source.py": {
-      "sha256": "6ac6c12dc2e7ac668dd216d8f31b57de3ffb6cd5bf5e84b39b933a33b073d745",
-      "bytes": 4308
+      "sha256": "b2fd3c77ca7ba813178decee860b651a0b9d602b20180edf0254e7c33a5e3606",
+      "bytes": 7323
     },
     "media/formalslt-overview/write_render_receipt.py": {
-      "sha256": "ff0efcf292a7b911b6d4b39b9e492123efb8f8fadeb443d1c46e09a272f222c2",
-      "bytes": 11300
+      "sha256": "306fa1dd3581ae1d71f472dab2868d8b6efd8afd8b0fcff524c33d4b33bec851",
+      "bytes": 6541
     },
     "media/formalslt-overview/delivery/formalslt-overview.vtt": {
-      "sha256": "a8d991687f8fe1ebab775b5b56455f1b41b6e4ebb0253e0128ba50460959dad6",
-      "bytes": 1943
+      "sha256": "6dfff37b3edc1d975fc751654ae6d9bcaff12c20c748b2c75636312ffc0d8c59",
+      "bytes": 1033
     }
   },
   "assets": [
     {
       "role": "main",
       "path": "media/formalslt-overview/delivery/formalslt-overview.mp4",
-      "sha256": "2665eac1cdfd42e29822970a4e0e8941c614ec4c7e6e7bd80564819e22380f58",
-      "bytes": 4406513,
+      "sha256": "896dc8ff737506cb5ff3119799902fdabd82d610679e57dbb19dacb82ff2bc8b",
+      "bytes": 2117152,
       "codec": "h264",
       "width": 1920,
       "height": 1080,
       "r_frame_rate": "30/1",
       "pix_fmt": "yuv420p",
-      "duration_seconds": "72.000000",
-      "audio": {
-        "codec": "aac",
-        "sample_rate": "48000",
-        "channels": 2,
-        "channel_layout": "stereo",
-        "loudness": {
-          "integrated_lufs": -22.6,
-          "loudness_range_lu": 9.2,
-          "true_peak_dbfs": -12.3
-        }
-      }
-    },
-    {
-      "role": "social",
-      "path": "media/formalslt-overview/delivery/formalslt-overview-social.mp4",
-      "sha256": "2b9601241b6bd7cdf641a18d6c344f2a8b72aa13456f85768a4bcb580470c179",
-      "bytes": 1098191,
-      "codec": "h264",
-      "width": 1080,
-      "height": 1350,
-      "r_frame_rate": "30/1",
-      "pix_fmt": "yuv420p",
-      "duration_seconds": "13.000000",
-      "audio": {
-        "codec": "aac",
-        "sample_rate": "48000",
-        "channels": 2,
-        "channel_layout": "stereo",
-        "loudness": {
-          "integrated_lufs": -22.3,
-          "loudness_range_lu": 7.3,
-          "true_peak_dbfs": -13.5
-        }
-      }
+      "duration_seconds": "38.000000"
     },
     {
       "role": "poster",
       "path": "media/formalslt-overview/delivery/formalslt-overview-poster.jpg",
-      "sha256": "0a49eaa55a5071a0089053a444ad3a27335fd2103474aaa93486aa02b84342ec",
-      "bytes": 94613,
+      "sha256": "3190e85c349fce20d2b3bf2064347e27fa30b8432d80a1f44a284b26297edc0c",
+      "bytes": 103090,
       "codec": "mjpeg",
       "width": 1200,
-      "height": 675,
-      "r_frame_rate": "25/1",
-      "pix_fmt": "yuvj444p",
-      "duration_seconds": "0.040000"
+      "height": 675
     }
   ],
-  "soundtrack": {
-    "id": "formalslt-sparse-tension-v4",
-    "source": "media/formalslt-overview/compose_soundtrack.py",
-    "generation": "deterministic original synthesis; 80 Hz high-pass and EBU R128 delivery normalization",
-    "third_party_audio": false,
-    "license": "MIT",
-    "cut_plans": {
-      "main": {
-        "reference_duration_seconds": 72.0,
-        "sample_rate": 48000,
-        "swells": [
-          {
-            "start": 0.0,
-            "end": 5.8,
-            "scene": "thesis",
-            "frequencies": [
-              146.83,
-              220.0,
-              311.13
-            ],
-            "strength": 0.58,
-            "attack": 0.85,
-            "release": 1.85,
-            "pan": -0.1
-          },
-          {
-            "start": 13.5,
-            "end": 25.2,
-            "scene": "foundations",
-            "frequencies": [
-              110.0,
-              146.83,
-              220.0,
-              293.66
-            ],
-            "strength": 0.48,
-            "attack": 1.0,
-            "release": 2.2,
-            "pan": 0.08
-          },
-          {
-            "start": 31.4,
-            "end": 45.8,
-            "scene": "adaptive validity",
-            "frequencies": [
-              110.0,
-              155.56,
-              233.08,
-              311.13
-            ],
-            "strength": 0.55,
-            "attack": 0.95,
-            "release": 2.15,
-            "pan": -0.08
-          },
-          {
-            "start": 49.4,
-            "end": 60.6,
-            "scene": "worked case",
-            "frequencies": [
-              98.0,
-              146.83,
-              207.65,
-              293.66
-            ],
-            "strength": 0.52,
-            "attack": 0.9,
-            "release": 2.0,
-            "pan": 0.1
-          },
-          {
-            "start": 65.3,
-            "end": 72.0,
-            "scene": "resolution",
-            "frequencies": [
-              110.0,
-              146.83,
-              220.0,
-              293.66
-            ],
-            "strength": 0.5,
-            "attack": 0.8,
-            "release": 2.25,
-            "pan": 0.0
-          }
-        ],
-        "accents": [
-          {
-            "time": 32.0,
-            "scene": "adaptive validity",
-            "frequencies": [
-              293.66,
-              415.3,
-              622.25
-            ],
-            "strength": 0.16,
-            "decay": 1.55,
-            "pan": -0.18
-          },
-          {
-            "time": 50.0,
-            "scene": "worked case",
-            "frequencies": [
-              293.66,
-              440.0,
-              659.26
-            ],
-            "strength": 0.18,
-            "decay": 1.35,
-            "pan": 0.16
-          },
-          {
-            "time": 66.0,
-            "scene": "resolution",
-            "frequencies": [
-              293.66,
-              440.0,
-              587.33,
-              880.0
-            ],
-            "strength": 0.14,
-            "decay": 1.8,
-            "pan": 0.0
-          }
-        ]
-      },
-      "social": {
-        "reference_duration_seconds": 13.0,
-        "sample_rate": 48000,
-        "swells": [
-          {
-            "start": 0.0,
-            "end": 2.6,
-            "scene": "hook",
-            "frequencies": [
-              146.83,
-              220.0,
-              311.13
-            ],
-            "strength": 0.56,
-            "attack": 0.45,
-            "release": 0.8,
-            "pan": -0.08
-          },
-          {
-            "start": 4.1,
-            "end": 6.8,
-            "scene": "proof stack",
-            "frequencies": [
-              110.0,
-              155.56,
-              233.08,
-              311.13
-            ],
-            "strength": 0.53,
-            "attack": 0.45,
-            "release": 0.85,
-            "pan": 0.08
-          },
-          {
-            "start": 9.1,
-            "end": 13.0,
-            "scene": "resolution",
-            "frequencies": [
-              110.0,
-              146.83,
-              220.0,
-              293.66
-            ],
-            "strength": 0.5,
-            "attack": 0.45,
-            "release": 1.2,
-            "pan": 0.0
-          }
-        ],
-        "accents": [
-          {
-            "time": 4.0,
-            "scene": "proof stack",
-            "frequencies": [
-              293.66,
-              415.3,
-              622.25
-            ],
-            "strength": 0.15,
-            "decay": 1.0,
-            "pan": -0.14
-          },
-          {
-            "time": 9.0,
-            "scene": "resolution",
-            "frequencies": [
-              293.66,
-              440.0,
-              587.33
-            ],
-            "strength": 0.13,
-            "decay": 1.2,
-            "pan": 0.12
-          }
-        ]
-      }
-    }
-  },
+  "audio": "none; the film is silent and ships a caption track",
   "renderer": {
     "python": "3.13.13",
     "manim": "Manim Community v0.20.1",

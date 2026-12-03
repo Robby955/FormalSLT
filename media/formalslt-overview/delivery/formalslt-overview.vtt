@@ -1,65 +1,29 @@
 WEBVTT
 
-00:00.000 --> 00:05.000
-Fixed-time guarantees can fail under repeated monitoring.
-One checked event can cover repeated looks.
+00:00.000 --> 00:05.700
+A 95% bound is built for one look.
+A textbook 95% confidence bound on a model's error, replayed on 2,000 data streams.
 
-00:05.000 --> 00:09.500
-The library then builds outward through VC generalization, PAC-Bayes,
-e-processes, and dependent-data inference.
+00:05.700 --> 00:09.400
+One look, at n = 4,096: wrong on 6% of streams.
+Every look from n = 256: wrong at least once on 35%.
 
-00:09.500 --> 00:14.000
-One proof stack moves from fixed samples through adaptive selection,
-repeated looks, and dependent paths.
+00:09.400 --> 00:16.900
+One bound. Every sample size.
+With probability at least 95%, the chosen model's true error stays under the bound at every n at once.
 
-00:14.000 --> 00:18.500
-VC growth bounds and metric entropy
-feed complexity estimates.
+00:16.900 --> 00:21.100
+Same 2,000 streams, every n from 2 to 4,096: wrong on 0.
+The bound's formula is a theorem checked by Lean 4.
 
-00:18.500 --> 00:23.000
-Two checked routes: a VC tail bound
-and a metric-entropy integral bound.
+00:21.100 --> 00:29.400
+The guarantee is a theorem. Lean 4 checked the proof.
+Any distribution of the data. One bad event of probability at most delta. Outside it, every n of at least 2 and every posterior.
 
-00:23.000 --> 00:27.500
-PAC-Bayes prices posterior selection
-with relative entropy.
+00:29.400 --> 00:33.100
+The proof depends on Lean's three standard axioms:
+propext, Classical.choice, Quot.sound.
 
-00:27.500 --> 00:32.000
-One event covers every allowed posterior and declared tilt;
-the declared bound fails with probability at most delta.
-
-00:32.000 --> 00:36.500
-Confidence sequences and e-processes
-remain valid under repeated looks.
-
-00:36.500 --> 00:41.000
-One event covers every time and every declared choice;
-an e-process exceeds 1/alpha with probability at most alpha.
-
-00:41.000 --> 00:45.500
-Choose from the observed prefix.
-Fix the next score before the next state.
-
-00:45.500 --> 00:50.000
-With a supplied invariant law and Poisson potential,
-the correction connects path evidence to stationary risk.
-
-00:50.000 --> 00:54.500
-One controlled-queue case study: 4,608 coordinates
-reduce to one exact hit-rate parameter.
-
-00:54.500 --> 00:59.000
-For every physical row, total variation equals the hit-rate gap
-inside the declared family; this is not a membership test.
-
-00:59.000 --> 01:03.000
-Four representative theorem anchors: VC ERM, metric entropy,
-anytime PAC-Bayes, and adaptive trajectories.
-
-01:03.000 --> 01:06.000
-Declarations and files are pinned at 501fee4;
-the queue is one application of the library.
-
-01:06.000 --> 01:12.000
-FormalSLT: reusable Lean infrastructure for statistical guarantees,
-from classical generalization to adaptive data.
+00:33.100 --> 00:38.000
+FormalSLT. Statistical learning theory, checked in Lean 4.
+8,813 theorems and lemmas. github.com/Robby955/FormalSLT

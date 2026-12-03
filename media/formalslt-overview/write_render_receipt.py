@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write a deterministic receipt for the reviewed overview-film assets."""
+"""Write a receipt for the reviewed overview-film assets."""
 
 from __future__ import annotations
 
@@ -7,9 +7,7 @@ import argparse
 import hashlib
 import json
 import platform
-import re
 import subprocess
-import sys
 from pathlib import Path
 
 
@@ -17,18 +15,16 @@ ROOT = Path(__file__).resolve().parents[2]
 MEDIA_ROOT = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = MEDIA_ROOT / "render-receipt.json"
 DEFAULT_ASSET_ROOT = MEDIA_ROOT / "delivery"
+SCHEMA = "formalslt-overview-render-receipt-v5"
 
 SOURCE_PATHS = (
     MEDIA_ROOT / "TRANSCRIPT.md",
-    MEDIA_ROOT / "compose_soundtrack.py",
     MEDIA_ROOT / "extract_facts.py",
     MEDIA_ROOT / "facts.json",
     MEDIA_ROOT / "formalslt_overview.py",
     MEDIA_ROOT / "manim.cfg",
-    MEDIA_ROOT / "manim-social.cfg",
     MEDIA_ROOT / "render.sh",
     MEDIA_ROOT / "requirements.txt",
-    MEDIA_ROOT / "test_compose_soundtrack.py",
     MEDIA_ROOT / "test_formalslt_overview_source.py",
     MEDIA_ROOT / "write_render_receipt.py",
     MEDIA_ROOT / "delivery/formalslt-overview.vtt",
@@ -40,12 +36,6 @@ ASSET_SPECS = (
         "formalslt-overview.mp4",
         "media/formalslt-overview/delivery/formalslt-overview.mp4",
         (1920, 1080),
-    ),
-    (
-        "social",
-        "formalslt-overview-social.mp4",
-        "media/formalslt-overview/delivery/formalslt-overview-social.mp4",
-        (1080, 1350),
     ),
     (
         "poster",
@@ -75,86 +65,12 @@ def version_line(*command: str) -> str:
     return output.splitlines()[0].strip()
 
 
-def soundtrack_plan(cut: str) -> dict[str, object]:
-    output = subprocess.run(
-        [
-            sys.executable,
-            str(MEDIA_ROOT / "compose_soundtrack.py"),
-            "--describe",
-            cut,
-        ],
-        check=True,
-        text=True,
-        stdout=subprocess.PIPE,
-    ).stdout
-    payload = json.loads(output)
-    return {
-        "reference_duration_seconds": payload["reference_duration_seconds"],
-        "sample_rate": payload["sample_rate"],
-        "swells": payload["swells"],
-        "accents": payload["accents"],
-    }
-
-
-def loudness_metadata(role: str, path: Path, ffmpeg_bin: str) -> dict[str, float]:
-    measured = subprocess.run(
-        [
-            ffmpeg_bin,
-            "-hide_banner",
-            "-nostats",
-            "-i",
-            str(path),
-            "-filter_complex",
-            "ebur128=peak=true",
-            "-f",
-            "null",
-            "-",
-        ],
-        check=True,
-        text=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.PIPE,
-    ).stderr
-    patterns = {
-        "integrated_lufs": r"Integrated loudness:\s+I:\s+(-?\d+(?:\.\d+)?) LUFS",
-        "loudness_range_lu": r"Loudness range:\s+LRA:\s+(-?\d+(?:\.\d+)?) LU",
-        "true_peak_dbfs": r"True peak:\s+Peak:\s+(-?\d+(?:\.\d+)?) dBFS",
-    }
-    values: dict[str, float] = {}
-    for name, pattern in patterns.items():
-        matches = re.findall(pattern, measured, flags=re.MULTILINE)
-        if not matches:
-            raise SystemExit(f"could not parse {name} for {role}")
-        values[name] = float(matches[-1])
-
-    integrated_low = -23.5 if role == "main" else -24.0
-    if not integrated_low <= values["integrated_lufs"] <= -21.0:
-        raise SystemExit(
-            f"{role} soundtrack loudness {values['integrated_lufs']} LUFS leaves "
-            f"the reviewed [{integrated_low}, -21.0] LUFS range"
-        )
-    # A flat procedural bed can hit integrated loudness while still sounding
-    # inert. Gate meaningful dynamic range in both the long and social cuts.
-    lra_low, lra_high = ((6.0, 10.0) if role == "main" else (5.0, 9.0))
-    if not lra_low <= values["loudness_range_lu"] <= lra_high:
-        raise SystemExit(
-            f"{role} soundtrack LRA {values['loudness_range_lu']} leaves the "
-            f"reviewed [{lra_low}, {lra_high}] LU range"
-        )
-    if values["true_peak_dbfs"] > -3.0:
-        raise SystemExit(
-            f"{role} soundtrack true peak {values['true_peak_dbfs']} dBFS exceeds -3 dBFS"
-        )
-    return values
-
-
 def media_metadata(
     role: str,
     path: Path,
     receipt_path: str,
     expected_size: tuple[int, int],
     ffprobe_bin: str,
-    ffmpeg_bin: str,
 ) -> dict[str, object]:
     probe = subprocess.run(
         [
@@ -164,8 +80,7 @@ def media_metadata(
             "-show_entries",
             (
                 "format=duration,size:"
-                "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt,"
-                "sample_rate,channels,channel_layout"
+                "stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt"
             ),
             "-of",
             "json",
@@ -180,45 +95,16 @@ def media_metadata(
     video_streams = [
         stream for stream in streams if stream.get("codec_type") == "video"
     ]
-    audio_streams = [
-        stream for stream in streams if stream.get("codec_type") == "audio"
-    ]
     if len(video_streams) != 1:
         raise SystemExit(f"{role} must contain exactly one video stream")
+    if len(streams) != 1:
+        raise SystemExit(f"{role} must not contain an audio or other stream")
     video = video_streams[0]
-    fmt = payload.get("format", {})
     actual_size = (video["width"], video["height"])
     if actual_size != expected_size:
         raise SystemExit(
             f"unexpected {role} dimensions: {actual_size}, expected {expected_size}"
         )
-    if role in {"main", "social"}:
-        if video["codec_name"] != "h264" or video.get("pix_fmt") != "yuv420p":
-            raise SystemExit(
-                f"{role} must be mobile H.264 yuv420p, got "
-                f"{video['codec_name']} {video.get('pix_fmt')}"
-            )
-        if video.get("r_frame_rate") != "30/1":
-            raise SystemExit(
-                f"{role} must be 30 fps, got {video.get('r_frame_rate')}"
-            )
-    if role in {"main", "social"}:
-        if len(audio_streams) != 1:
-            raise SystemExit(f"{role} must contain exactly one AAC soundtrack")
-        audio = audio_streams[0]
-        if (
-            audio.get("codec_name") != "aac"
-            or audio.get("sample_rate") != "48000"
-            or audio.get("channels") != 2
-        ):
-            raise SystemExit(
-                f"{role} soundtrack must be stereo 48 kHz AAC, got "
-                f"{audio.get('codec_name')} {audio.get('sample_rate')} Hz "
-                f"{audio.get('channels')} channels"
-            )
-    elif audio_streams:
-        raise SystemExit(f"{role} poster must not contain an audio stream")
-
     metadata: dict[str, object] = {
         "role": role,
         "path": receipt_path,
@@ -228,20 +114,19 @@ def media_metadata(
         "width": video["width"],
         "height": video["height"],
     }
-    for key in ("r_frame_rate", "pix_fmt"):
-        if key in video:
-            metadata[key] = video[key]
-    if "duration" in fmt:
-        metadata["duration_seconds"] = fmt["duration"]
-    if role in {"main", "social"}:
-        audio = audio_streams[0]
-        metadata["audio"] = {
-            "codec": audio["codec_name"],
-            "sample_rate": audio["sample_rate"],
-            "channels": audio["channels"],
-            "channel_layout": audio.get("channel_layout"),
-            "loudness": loudness_metadata(role, path, ffmpeg_bin),
-        }
+    if role == "main":
+        if video["codec_name"] != "h264" or video.get("pix_fmt") != "yuv420p":
+            raise SystemExit(
+                f"{role} must be mobile H.264 yuv420p, got "
+                f"{video['codec_name']} {video.get('pix_fmt')}"
+            )
+        if video.get("r_frame_rate") != "30/1":
+            raise SystemExit(
+                f"{role} must be 30 fps, got {video.get('r_frame_rate')}"
+            )
+        metadata["r_frame_rate"] = video["r_frame_rate"]
+        metadata["pix_fmt"] = video["pix_fmt"]
+        metadata["duration_seconds"] = payload["format"]["duration"]
     return metadata
 
 
@@ -251,13 +136,13 @@ def parse_args() -> argparse.Namespace:
         "--asset-root",
         type=Path,
         default=DEFAULT_ASSET_ROOT,
-        help="directory containing the three rendered delivery assets",
+        help="directory containing the rendered delivery assets",
     )
     parser.add_argument(
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
-        help="receipt path (may be inside a transactional staging directory)",
+        help="receipt path (may be inside a staging directory)",
     )
     parser.add_argument(
         "--manim-bin",
@@ -267,12 +152,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--ffmpeg-bin",
         default="ffmpeg",
-        help="resolved FFmpeg executable used for the delivery encodes",
+        help="resolved FFmpeg executable used for the delivery encode",
     )
     parser.add_argument(
         "--ffprobe-bin",
         default="ffprobe",
-        help="resolved FFprobe executable used to validate the delivery encodes",
+        help="resolved FFprobe executable used to validate the delivery encode",
     )
     return parser.parse_args()
 
@@ -292,7 +177,7 @@ def main() -> None:
 
     facts = json.loads((MEDIA_ROOT / "facts.json").read_text(encoding="utf-8"))
     receipt = {
-        "schema": "formalslt-overview-render-receipt-v4",
+        "schema": SCHEMA,
         "fact_commit": facts["commit"],
         "source": {
             str(path.relative_to(ROOT)): {
@@ -302,33 +187,10 @@ def main() -> None:
             for path in SOURCE_PATHS
         },
         "assets": [
-            media_metadata(
-                role,
-                path,
-                receipt_path,
-                expected_size,
-                args.ffprobe_bin,
-                args.ffmpeg_bin,
-            )
+            media_metadata(role, path, receipt_path, expected_size, args.ffprobe_bin)
             for role, path, receipt_path, expected_size in assets
         ],
-        "soundtrack": {
-            "id": version_line(
-                sys.executable,
-                str(MEDIA_ROOT / "compose_soundtrack.py"),
-                "--version",
-            ),
-            "source": "media/formalslt-overview/compose_soundtrack.py",
-            "generation": (
-                "deterministic original synthesis; 80 Hz high-pass and "
-                "EBU R128 delivery normalization"
-            ),
-            "third_party_audio": False,
-            "license": "MIT",
-            "cut_plans": {
-                cut: soundtrack_plan(cut) for cut in ("main", "social")
-            },
-        },
+        "audio": "none; the film is silent and ships a caption track",
         "renderer": {
             "python": platform.python_version(),
             "manim": version_line(args.manim_bin, "--version"),
