@@ -17,10 +17,12 @@ law, and the loss is the squared error.
 * **A geometric catalog.**  Tilts `1 / 2^(j+1)` with weights
   `1 / ((j+1) (j+2))` are valid together, so the tilt may be chosen after
   looking at the data.
-* **A numerical receipt.**  Under the law that always returns `1/2`, the
-  repeating path lies off the event.  At `n = 4096`, tilt `1/2` and
-  `delta = 1/20`, the Gibbs posterior at temperature `64` has risk below
-  `29/100`.
+* **No tilt to choose.**  The tilt is selected from the geometric catalog and
+  the width is one square-root expression at every `n ≥ 4`.
+* **Numerical receipts.**  Under the law that always returns `1/2`, the
+  repeating path lies off the event.  At `n = 4096` and `delta = 1/20`, the
+  Gibbs posterior at temperature `64` has risk below `29/100` at tilt `1/2`
+  and below `3/10` with the selected tilt.
 
 The observations are iid.  Losses lie in `[0,1]`.
 -/
@@ -287,6 +289,166 @@ theorem forward_receipt_at_4096 :
   exact receipt_arithmetic hbound hRhat hK log_20_le psi_half_le
     log_4096_nonneg log_4096_le
 
+/-! ### No tilt to choose -/
+
+/-- Constant predictors under the squared loss with the selected tilt, for an
+arbitrary law of the observation, at every sample size `n ≥ 4`. -/
+theorem squaredLoss_forward_selectedTilt
+    (mu : Measure I) [IsProbabilityMeasure mu]
+    {delta : ℝ} (hdelta : 0 < delta) (hdelta_one : delta ≤ 1) :
+    ∃ E : Set (ℕ → I),
+      MeasurableSet E ∧
+      Measure.infinitePi (fun _ : ℕ ↦ mu) E ≤ ENNReal.ofReal delta ∧
+      ∀ x, x ∉ E → ∀ posterior : Measure I,
+        IsProbabilityMeasure posterior → posterior ≪ (volume : Measure I) →
+        Integrable (llr posterior (volume : Measure I)) posterior →
+        ∀ n : ℕ, 4 ≤ n →
+          (∫ θ, (∫ z, squaredLoss θ z ∂mu) ∂posterior) <
+            (∫ θ, sampleMean
+                (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+              ∂posterior) +
+              (5 / 2 : ℝ) * Real.sqrt
+                (2 * forwardSelectedTiltComplexity n delta
+                    (volume : Measure I) posterior *
+                  ((∫ θ, sampleVarianceBessel
+                      (fun k : Fin n ↦ squaredLoss θ (natSamplePrefix n x k))
+                    ∂posterior) +
+                    (2 + Real.log n) / (4 * (n : ℝ))) / (n : ℝ)) +
+              2 * forwardSelectedTiltComplexity n delta
+                  (volume : Measure I) posterior / (n : ℝ) :=
+  exists_generalForwardSelectedTiltEmpiricalBernstein_event
+    mu (volume : Measure I) squaredLoss_measurable_uncurry
+    squaredLoss_mem_Icc hdelta hdelta_one
+
+/-- A rational ceiling for the confidence term of the selected tilt at
+`n = 4096` and `delta = 1/20`. -/
+theorem selected_confidence_le :
+    Real.log
+        ((((Nat.log 4 4096 : ℕ) : ℝ) + 2) *
+          (((Nat.log 4 4096 : ℕ) : ℝ) + 3) / (1 / 20 : ℝ)) ≤ 734 / 100 := by
+  have hr : Nat.log 4 4096 = 6 := by
+    rw [show (4096 : ℕ) = 4 ^ 6 by norm_num]
+    exact Nat.log_pow (by norm_num) 6
+  have hlog2 : Real.log 2 < 0.6931471808 := Real.log_two_lt_d9
+  have hsplit : ((((6 : ℕ) : ℝ) + 2) * (((6 : ℕ) : ℝ) + 3) /
+      (1 / 20 : ℝ)) = (2 : ℝ) ^ (10 : ℕ) * (1440 / 1024) := by
+    norm_num
+  have hpow : Real.log ((2 : ℝ) ^ (10 : ℕ)) = 10 * Real.log 2 := by
+    rw [Real.log_pow]
+    norm_num
+  have hrest : Real.log (1440 / 1024 : ℝ) ≤ 1440 / 1024 - 1 :=
+    Real.log_le_sub_one_of_pos (by norm_num)
+  rw [hr, hsplit,
+    Real.log_mul (x := (2 : ℝ) ^ (10 : ℕ)) (y := 1440 / 1024)
+      (by positivity) (by norm_num),
+    hpow]
+  linarith
+
+/-- The arithmetic from the selected-tilt bound to the receipt. -/
+theorem selected_receipt_arithmetic {R Rhat A L : ℝ}
+    (hR : R < Rhat + (5 / 2 : ℝ) * Real.sqrt
+        (2 * A * (0 + (2 + L) / (4 * 4096)) / 4096) + 2 * A / 4096)
+    (hRhat : Rhat ≤ 1 / 4) (hA : A ≤ 7134 / 100)
+    (hL0 : 0 ≤ L) (hL : L ≤ 832 / 100) :
+    R < 3 / 10 := by
+  have hfrac0 : 0 ≤ (2 + L) / (4 * 4096) :=
+    div_nonneg (by linarith) (by norm_num)
+  have hfrac : (2 + L) / (4 * 4096) ≤ (2 + 832 / 100 : ℝ) / (4 * 4096) :=
+    div_le_div_of_nonneg_right (by linarith) (by norm_num)
+  have hprod : A * (0 + (2 + L) / (4 * 4096)) ≤
+      (7134 / 100 : ℝ) * (0 + (2 + 832 / 100) / (4 * 4096)) :=
+    mul_le_mul hA (by linarith) (by linarith) (by norm_num)
+  have hsqrt : Real.sqrt (2 * A * (0 + (2 + L) / (4 * 4096)) / 4096) ≤
+      47 / 10000 := by
+    rw [Real.sqrt_le_left (by norm_num)]
+    have hnum : 2 * ((7134 / 100 : ℝ) * (0 + (2 + 832 / 100) / (4 * 4096))) /
+        4096 ≤ (47 / 10000) ^ 2 := by
+      norm_num
+    have hle : 2 * A * (0 + (2 + L) / (4 * 4096)) / 4096 ≤
+        2 * ((7134 / 100 : ℝ) * (0 + (2 + 832 / 100) / (4 * 4096))) / 4096 := by
+      have h := div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hprod (by norm_num : (0 : ℝ) ≤ 2))
+        (by norm_num : (0 : ℝ) ≤ 4096)
+      linarith
+    linarith
+  have h2A : 2 * A / 4096 ≤ 2 * (7134 / 100 : ℝ) / 4096 :=
+    div_le_div_of_nonneg_right (by linarith) (by norm_num)
+  have hnum : (1 / 4 : ℝ) + 5 / 2 * (47 / 10000) +
+      2 * (7134 / 100) / 4096 < 3 / 10 := by
+    norm_num
+  linarith
+
+/-- **A checked risk bound with the selected tilt.**  Under the law that
+always returns `1/2`, the repeating path lies off the event, and at
+`n = 4096` and `delta = 1/20` the Gibbs posterior at temperature `64` over
+constant predictors has risk below `3/10`. -/
+theorem selected_receipt_at_4096 :
+    ∃ E : Set (ℕ → I),
+      MeasurableSet E ∧
+      Measure.infinitePi
+          (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) E ≤
+        ENNReal.ofReal (1 / 20 : ℝ) ∧
+      halfPath ∉ E ∧
+      (∫ θ, (∫ z, squaredLoss θ z
+            ∂(Measure.dirac halfObservation : Measure I))
+          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) <
+        3 / 10 := by
+  obtain ⟨E, hEmeas, hEmass, hE⟩ :=
+    squaredLoss_forward_selectedTilt
+      (Measure.dirac halfObservation : Measure I)
+      (delta := (1 : ℝ) / 20) (by norm_num) (by norm_num)
+  have hnot : halfPath ∉ E := by
+    intro hmem
+    have hdirac : Measure.infinitePi
+        (fun _ : ℕ ↦ (Measure.dirac halfObservation : Measure I)) =
+        Measure.dirac halfPath :=
+      Measure.infinitePi_dirac (fun _ : ℕ ↦ halfObservation)
+    rw [hdirac, Measure.dirac_apply_of_mem hmem] at hEmass
+    have hlt : ENNReal.ofReal (1 / 20 : ℝ) < 1 := by
+      rw [ENNReal.ofReal_lt_one]
+      norm_num
+    exact absurd hEmass (not_le.mpr hlt)
+  refine ⟨E, hEmeas, hEmass, hnot, ?_⟩
+  haveI : IsProbabilityMeasure
+      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) :=
+    isProbabilityMeasure_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath
+  have hbound := hE halfPath hnot
+    (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+    inferInstance
+    (gibbsPosterior_absolutelyContinuous (volume : Measure I)
+      squaredLoss 4096 64 halfPath)
+    (integrable_llr_gibbsPosterior (volume : Measure I)
+      squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096 64 halfPath)
+    4096 (by norm_num)
+  have hK := toReal_klDiv_gibbsPosterior_le (volume : Measure I)
+    squaredLoss_measurable_uncurry squaredLoss_mem_Icc 4096
+    (lam := 64) (by norm_num) halfPath
+  have hA : forwardSelectedTiltComplexity 4096 (1 / 20)
+      (volume : Measure I)
+      (gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
+      7134 / 100 := by
+    unfold forwardSelectedTiltComplexity
+    linarith [selected_confidence_le]
+  have hmeas : Measurable fun θ : I ↦ squaredLoss θ halfObservation :=
+    squaredLoss_measurable_uncurry.comp
+      (measurable_id.prodMk measurable_const)
+  have hRhat : (∫ θ, squaredLoss θ halfObservation
+      ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath) ≤
+      1 / 4 := by
+    calc (∫ θ, squaredLoss θ halfObservation
+          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath)
+        ≤ ∫ _θ, (1 / 4 : ℝ)
+          ∂gibbsPosterior (volume : Measure I) squaredLoss 4096 64 halfPath :=
+          integral_mono
+            (integrable_of_mem_Icc _ hmeas fun θ ↦ squaredLoss_mem_Icc θ _)
+            (integrable_const _) squaredLoss_half_le
+      _ = 1 / 4 := by simp
+  simp only [halfPath_sampleMean, halfPath_sampleVarianceBessel,
+    integral_zero, Nat.cast_ofNat] at hbound
+  exact selected_receipt_arithmetic hbound hRhat hA log_4096_nonneg
+    log_4096_le
+
 end
 
 end FormalSLT.Examples.CheckGeneralObservationForwardEmpiricalBernstein
@@ -298,6 +460,7 @@ open FormalSLT.Examples.CheckGeneralObservationForwardEmpiricalBernstein
 #check @exists_generalForwardFixedTiltEmpiricalBernstein_event_closedForm
 #check @exists_generalForwardEmpiricalBernstein_event
 #check @exists_generalForwardEmpiricalBernstein_event_closedForm
+#check @exists_generalForwardSelectedTiltEmpiricalBernstein_event
 
 #print axioms comap_coord_le_prefixFiltration
 #print axioms measurable_coord_prefixFiltration
@@ -316,6 +479,8 @@ open FormalSLT.Examples.CheckGeneralObservationForwardEmpiricalBernstein
 #print axioms exists_generalForwardFixedTiltEmpiricalBernstein_event_closedForm
 #print axioms exists_generalForwardEmpiricalBernstein_event
 #print axioms exists_generalForwardEmpiricalBernstein_event_closedForm
+#print axioms forwardSelectedEnvelope_le_sqrt
+#print axioms exists_generalForwardSelectedTiltEmpiricalBernstein_event
 #print axioms squaredLoss_measurable_uncurry
 #print axioms squaredLoss_mem_Icc
 #print axioms squaredLoss_forward_halfTilt
@@ -329,3 +494,7 @@ open FormalSLT.Examples.CheckGeneralObservationForwardEmpiricalBernstein
 #print axioms log_20_le
 #print axioms receipt_arithmetic
 #print axioms forward_receipt_at_4096
+#print axioms squaredLoss_forward_selectedTilt
+#print axioms selected_confidence_le
+#print axioms selected_receipt_arithmetic
+#print axioms selected_receipt_at_4096

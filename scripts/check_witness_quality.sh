@@ -125,6 +125,10 @@ classify_witness() {
 #      loss, Gibbs posterior at temperature 64, tilt 1/2, n = 4096,
 #      delta = 1/20; under the point law at 1/2 the repeating path lies off
 #      the event and the theorem-produced bound on the risk is below 29/100)
+#   exists_generalForwardSelectedTiltEmpiricalBernstein_event /
+#     selected_receipt_at_4096
+#     (the same instance with the tilt selected from the geometric catalog;
+#      the theorem-produced bound on the risk is below 3/10)
 #   vcPacBayesBernsteinPosteriorRisk_bound
 #   empiricalBernstein_confidence_sequence_uniformPrior
 #   FormalSLT.Concentration.NamedTails.bernstein_tail (two-sided, Rademacher witness)

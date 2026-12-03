@@ -4,7 +4,7 @@ Released under MIT license as described in the file LICENSE.
 Authors: Robby Sneiderman
 -/
 
-import FormalSLT.PACBayes.ContinuousForwardPredictableMeanBesselPACBayesCountable
+import FormalSLT.PACBayes.ContinuousForwardPredictableMeanBesselPACBayesOracle
 import FormalSLT.PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ConditionalExpectation
@@ -33,6 +33,10 @@ the population risk because the coordinates are independent.
   the data, at confidence cost `log (1 / (delta * weight j))`.
 * The `_closedForm` versions replace the running-residual penalty by the
   Bessel sample variance of the first `n` losses plus `(2 + log n) / (4 n)`.
+* `exists_generalForwardSelectedTiltEmpiricalBernstein_event`: no tilt to
+  choose.  The tilt is selected from the geometric catalog for each sample
+  size and posterior, and the width is one square-root expression at every
+  `n ≥ 4`.
 
 `GeneralObservationInfiniteEmpiricalBernsteinStitch` proves a bound for the
 same data with one square-root rate at every sample size.  The bound here
@@ -59,6 +63,8 @@ open FormalSLT.PACBayes.InfiniteProductMeasureBridge
 open FormalSLT.PACBayes.GeneralObservationReversePACBayes
 open FormalSLT.PACBayes.ContinuousForwardPredictableMeanBesselPACBayes
 open FormalSLT.PACBayes.ContinuousForwardPredictableMeanBesselPACBayesCountable
+open FormalSLT.PACBayes.ContinuousForwardPredictableMeanBesselPACBayesOracle
+open FormalSLT.PACBayes.ForwardBesselPACBayesCountable
 
 noncomputable section
 
@@ -616,6 +622,144 @@ theorem exists_generalForwardEmpiricalBernstein_event_closedForm
     (forwardEmpiricalBernsteinPsi_nonneg (hlam j).le (hlam_one j))
     (integral_forwardHybridBesselPenalty_le_bessel
       posterior hell_meas hell x hn)
+  linarith
+
+/-! ### A selected tilt -/
+
+/-- Divergence plus confidence for the selected-tilt bound.  The confidence
+term pays for the choice among the first `Nat.log 4 n + 2` geometric tilts. -/
+def forwardSelectedTiltComplexity (n : ℕ) (delta : ℝ)
+    (prior posterior : Measure Θ) : ℝ :=
+  (InformationTheory.klDiv posterior prior).toReal +
+    Real.log
+      ((((Nat.log 4 n : ℕ) : ℝ) + 2) * (((Nat.log 4 n : ℕ) : ℝ) + 3) / delta)
+
+/-- The selected-tilt envelope with the running-residual penalty `Q` is at
+most the square-root width with a per-observation variance proxy `W`. -/
+theorem forwardSelectedEnvelope_le_sqrt {A Q W : ℝ} {n : ℕ} (hn : 0 < n)
+    (hA : 0 < A) (hQW : Q ≤ (n : ℝ) * W) :
+    (2 * A + (5 / 2 : ℝ) * A * Real.sqrt (2 * Q / A)) / (n : ℝ) ≤
+      (5 / 2 : ℝ) * Real.sqrt (2 * A * W / (n : ℝ)) + 2 * A / (n : ℝ) := by
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hkey : A * Real.sqrt (2 * Q / A) / (n : ℝ) =
+      Real.sqrt (2 * A * (Q / (n : ℝ)) / (n : ℝ)) := by
+    have hsplit : 2 * A * (Q / (n : ℝ)) / (n : ℝ) =
+        (A / (n : ℝ)) ^ 2 * (2 * Q / A) := by
+      field_simp
+    rw [hsplit, Real.sqrt_mul (sq_nonneg _),
+      Real.sqrt_sq (div_nonneg hA.le hnpos.le)]
+    ring
+  have hQn : Q / (n : ℝ) ≤ W := by
+    rw [div_le_iff₀ hnpos]
+    linarith
+  have hmono : Real.sqrt (2 * A * (Q / (n : ℝ)) / (n : ℝ)) ≤
+      Real.sqrt (2 * A * W / (n : ℝ)) :=
+    Real.sqrt_le_sqrt (div_le_div_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hQn (by positivity)) hnpos.le)
+  have hexpand : (2 * A + (5 / 2 : ℝ) * A * Real.sqrt (2 * Q / A)) / (n : ℝ) =
+      (5 / 2 : ℝ) * (A * Real.sqrt (2 * Q / A) / (n : ℝ)) + 2 * A / (n : ℝ) := by
+    ring
+  rw [hexpand, hkey]
+  linarith
+
+/-- **Forward empirical-Bernstein PAC-Bayes with no tilt to choose.**  For iid
+observations from an arbitrary law, one event of mass at most `delta` bounds
+the risk of every admissible posterior at every sample size `n ≥ 4` by the
+empirical risk plus one square-root width.  The tilt is selected from the
+geometric catalog for each sample size and posterior. -/
+theorem exists_generalForwardSelectedTiltEmpiricalBernstein_event
+    (mu : Measure Z) [IsProbabilityMeasure mu]
+    (prior : Measure Θ) [IsProbabilityMeasure prior]
+    {ell : Θ → Z → ℝ} (hell_meas : Measurable (Function.uncurry ell))
+    (hell : ∀ θ z, ell θ z ∈ Set.Icc (0 : ℝ) 1)
+    {delta : ℝ} (hdelta : 0 < delta) (hdelta_one : delta ≤ 1) :
+    ∃ E : Set (ℕ → Z),
+      MeasurableSet E ∧
+      Measure.infinitePi (fun _ : ℕ ↦ mu) E ≤ ENNReal.ofReal delta ∧
+      ∀ x, x ∉ E → ∀ posterior : Measure Θ,
+        IsProbabilityMeasure posterior → posterior ≪ prior →
+        Integrable (llr posterior prior) posterior →
+        ∀ n : ℕ, 4 ≤ n →
+          (∫ θ, (∫ z, ell θ z ∂mu) ∂posterior) <
+            (∫ θ, sampleMean
+                (fun k : Fin n ↦ ell θ (natSamplePrefix n x k)) ∂posterior) +
+              (5 / 2 : ℝ) * Real.sqrt
+                (2 * forwardSelectedTiltComplexity n delta prior posterior *
+                  ((∫ θ, sampleVarianceBessel
+                      (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))
+                    ∂posterior) +
+                    (2 + Real.log n) / (4 * (n : ℝ))) / (n : ℝ)) +
+              2 * forwardSelectedTiltComplexity n delta prior posterior /
+                (n : ℝ) := by
+  obtain ⟨E, hEmeas, hEmass, hE⟩ :=
+    exists_generalForwardEmpiricalBernstein_event
+      mu prior hell_meas hell polynomialForwardTiltWeight_pos
+      polynomialForwardTiltWeight_hasSum geometricForwardTilt_pos
+      geometricForwardTilt_lt_one hdelta
+  refine ⟨E, hEmeas, hEmass, ?_⟩
+  intro x hx posterior hpost hac hllr n hn
+  haveI := hpost
+  have hn2 : 2 ≤ n := by omega
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hbound := hE x hx
+    (continuousGrowingPrefixForwardBesselPACBayesArgmin prior
+      (fun (θ : Θ) (k : ℕ) (y : ℕ → Z) ↦ ell θ (y k)) posterior delta n x)
+    posterior hpost hac hllr n hn2
+  have henv := continuousGrowingPrefixForwardBesselPACBayesBoundary_le_LILEnvelope
+    prior posterior
+    (X := fun (θ : Θ) (k : ℕ) (y : ℕ → Z) ↦ ell θ (y k)) hdelta hdelta_one
+    (fun _ _ ↦ (hell_meas.comp measurable_prodMk_right).stronglyMeasurable)
+    (fun θ k y ↦ hell θ (y k)) hn x
+  have hhalf := continuousGrowingPrefixForwardBesselPACBayesComplexity_half_le
+    prior posterior hdelta hdelta_one n
+  have hA : continuousGrowingPrefixForwardBesselPACBayesComplexity
+      prior posterior delta n =
+      forwardSelectedTiltComplexity n delta prior posterior :=
+    continuousGrowingPrefixForwardBesselPACBayesComplexity_eq_logLog
+      prior posterior delta hn
+  have hQ := integral_forwardHybridBesselPenalty_le_bessel
+    posterior hell_meas hell x hn2
+  have hQW : (∫ θ, forwardHybridBesselPenalty (fun k ↦ ell θ (x k)) n
+        ∂posterior) ≤
+      (n : ℝ) * ((∫ θ, sampleVarianceBessel
+          (fun k : Fin n ↦ ell θ (natSamplePrefix n x k)) ∂posterior) +
+        (2 + Real.log n) / (4 * (n : ℝ))) := by
+    have hsplit : (n : ℝ) * ((∫ θ, sampleVarianceBessel
+          (fun k : Fin n ↦ ell θ (natSamplePrefix n x k)) ∂posterior) +
+        (2 + Real.log n) / (4 * (n : ℝ))) =
+        (n : ℝ) * (∫ θ, sampleVarianceBessel
+          (fun k : Fin n ↦ ell θ (natSamplePrefix n x k)) ∂posterior) +
+        (2 + Real.log n) / 4 := by
+      field_simp
+    rw [hsplit]
+    exact hQ
+  unfold continuousGrowingPrefixForwardBesselPACBayesLILEnvelope at henv
+  dsimp only at henv
+  rw [hA] at henv hhalf
+  have hsqrt := forwardSelectedEnvelope_le_sqrt (show 0 < n by omega)
+    (lt_of_lt_of_le (by norm_num) hhalf) hQW
+  have henv' :
+      ((InformationTheory.klDiv posterior prior).toReal +
+          Real.log (1 / (delta * polynomialForwardTiltWeight
+            (continuousGrowingPrefixForwardBesselPACBayesArgmin prior
+              (fun (θ : Θ) (k : ℕ) (y : ℕ → Z) ↦ ell θ (y k))
+              posterior delta n x))) +
+        forwardEmpiricalBernsteinPsi (geometricForwardTilt
+            (continuousGrowingPrefixForwardBesselPACBayesArgmin prior
+              (fun (θ : Θ) (k : ℕ) (y : ℕ → Z) ↦ ell θ (y k))
+              posterior delta n x)) *
+          ∫ θ, forwardHybridBesselPenalty
+            (fun k ↦ ell θ (x k)) n ∂posterior) /
+        ((n : ℝ) * geometricForwardTilt
+          (continuousGrowingPrefixForwardBesselPACBayesArgmin prior
+            (fun (θ : Θ) (k : ℕ) (y : ℕ → Z) ↦ ell θ (y k))
+            posterior delta n x)) ≤
+      (2 * forwardSelectedTiltComplexity n delta prior posterior +
+          (5 / 2 : ℝ) * forwardSelectedTiltComplexity n delta prior posterior *
+            Real.sqrt (2 * (∫ θ, forwardHybridBesselPenalty
+              (fun k ↦ ell θ (x k)) n ∂posterior) /
+                forwardSelectedTiltComplexity n delta prior posterior)) /
+        (n : ℝ) := henv
   linarith
 
 end
