@@ -17,9 +17,9 @@ module proves the same statements for iid observations from an arbitrary
 probability measure.
 
 The one new hypothesis is joint measurability of the loss,
-`Measurable (Function.uncurry ell)`.  With a finite observation type every
-function of the sample is measurable, so measurability of each coordinate
-`θ ↦ ell θ z` was enough.  Here joint measurability supplies
+`Measurable (Function.uncurry ell)`.  On a finite observation type with
+measurable singletons every function of the sample is measurable, so
+measurability of each `θ ↦ ell θ z` was enough.  Here joint measurability supplies
 
 * measurability in the hypothesis of the population risk and variance,
 * joint measurability of the reverse score in the hypothesis and the sample,

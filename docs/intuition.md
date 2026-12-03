@@ -41,7 +41,7 @@ The observation space of this theorem is finite-valued.
 the same constants and complexity term, for IID observations from any
 probability measure on a measurable space. Its one added hypothesis is that
 the loss is jointly measurable in the hypothesis and the observation, so
-real-valued observations with squared loss are covered. Both proofs use
+squared loss on observations and predictions in `[0,1]` is covered. Both proofs use
 reverse exchangeability, reverse dyadic epochs, and countable stitching. Both
 are all-sample-size offline theorems, not forward e-processes,
 optional-stopping results, or all-real tilt optimizers.

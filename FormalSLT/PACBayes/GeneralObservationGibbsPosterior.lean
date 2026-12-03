@@ -213,9 +213,9 @@ theorem measurable_sampleMean_loss {ell : Θ → Z → ℝ}
 def gibbsTilt (ell : Θ → Z → ℝ) (n : ℕ) (lam : ℝ) (x : ℕ → Z) : Θ → ℝ :=
   fun θ ↦ -lam * sampleMean (fun k : Fin n ↦ ell θ (natSamplePrefix n x k))
 
-/-- The Gibbs posterior at inverse temperature `lam` for the first `n`
-observations of the path `x`.  With `lam = beta * n` its density against the
-prior is proportional to `exp (-beta * (sum of the first n losses))`. -/
+/-- The Gibbs posterior at inverse temperature `lam` for the first `n` observations of `x`:
+the prior tilted by `gibbsTilt`.  With `lam = beta * n` the tilt is `-beta` times the sum of the
+losses.  For bounded measurable losses see `isProbabilityMeasure_gibbsPosterior`. -/
 def gibbsPosterior (prior : Measure Θ) (ell : Θ → Z → ℝ) (n : ℕ) (lam : ℝ)
     (x : ℕ → Z) : Measure Θ :=
   prior.tilted (gibbsTilt ell n lam x)

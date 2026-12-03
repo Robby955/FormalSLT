@@ -31,6 +31,10 @@
 - Added a replay benchmark that evaluates the bound at every sample size on
   real-valued streams, including rows resampled from the tracked occupancy
   predictions.
+- The numerical receipts for the general-observation bounds now state, for
+  one event, the guarantee of the theorem, that the exhibited path lies off
+  the event, and a rational ceiling on the right-hand side of the bound at
+  that path. The risk bound follows from these three.
 
 ## v0.3.0
 

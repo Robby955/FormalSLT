@@ -15,9 +15,9 @@ with one fixed tilt.  This module combines finitely many tilts and removes the
 tilt from the statement, for iid observations from an arbitrary probability
 measure and a jointly measurable `[0,1]`-valued loss.
 
-* A finite weighted catalog of tilts has one crossing event of mass at most
-  `delta`.  Off it, any atom with a positive tilt that meets the balance
-  condition gives a risk bound.
+* A finite catalog of nonnegative tilts with full-support weights has one
+  crossing event of mass at most `delta > 0`.  Off it, any atom with a
+  positive tilt that meets the balance condition gives a risk bound.
 * With the dyadic catalog of `FiniteEmpiricalBernsteinSqrt`, some atom is
   within a constant factor of the best tilt, which gives the bound
 
@@ -461,7 +461,7 @@ theorem empiricalBernsteinReverseSqrtFailure_mass_le_delta
     (finiteEmpiricalBernsteinGridDepth m) N m hN hm mu prior hell_meas hell
     hdelta
 
-/-- The canonical grid reaches the variance optimizer for every posterior. -/
+/-- The smallest scale of the canonical grid is at most the variance optimizer. -/
 theorem empiricalBernsteinReverseGridDepth_coverage
     {N m s : ℕ} (hm : 2 ≤ m) (hms : m ≤ s) (hsN : s ≤ N)
     (prior posterior : Measure Θ) [IsProbabilityMeasure posterior]

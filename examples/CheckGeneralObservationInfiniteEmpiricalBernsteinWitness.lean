@@ -416,16 +416,32 @@ theorem uniformObservation_nonVacuous_receipt :
           empirical + correction < 1 :=
   realObservation_nonVacuous_receipt volume
 
-/-- Some path lies off the exceptional event of the receipt.  The statement is
-existential; no particular path is claimed to lie off the event. -/
+/-- Some path lies off the exceptional event of the receipt, and the event
+carries the receipt inequalities.  The statement is existential; no
+particular path is claimed to lie off the event. -/
 theorem realObservation_goodPath_exists
     (mu : Measure I) [IsProbabilityMeasure mu] :
     ∃ E : Set (ℕ → I),
       MeasurableSet E ∧
       Measure.infinitePi (fun _ : ℕ ↦ mu) E ≤ ENNReal.ofReal (1 / 2 : ℝ) ∧
+      (∀ x, x ∉ E →
+        let S := natSamplePrefix 1048576 x
+        let empirical :=
+          ∫ theta, sampleMean (fun k ↦ squaredLoss theta (S k)) ∂posterior
+        let correction :=
+          (5 / 2 : ℝ) * Real.sqrt
+            ((∫ theta, sampleVarianceBessel
+                (fun k ↦ squaredLoss theta (S k)) ∂posterior) *
+              continuousInfiniteEmpiricalBernsteinComplexity
+                1048576 (1 / 2 : ℝ) prior posterior / 1048576) +
+          5 * continuousInfiniteEmpiricalBernsteinComplexity
+              1048576 (1 / 2 : ℝ) prior posterior / 1048576
+        (∫ theta, (∫ z, squaredLoss theta z ∂mu) ∂posterior) <
+            empirical + correction ∧
+          empirical + correction < 1) ∧
       ∃ x : ℕ → I, x ∉ E := by
-  obtain ⟨E, hEmeas, hmass, _⟩ := realObservation_nonVacuous_receipt mu
-  refine ⟨E, hEmeas, hmass, ?_⟩
+  obtain ⟨E, hEmeas, hmass, hrec⟩ := realObservation_nonVacuous_receipt mu
+  refine ⟨E, hEmeas, hmass, hrec, ?_⟩
   by_contra h
   push Not at h
   have h_univ : E = Set.univ := by

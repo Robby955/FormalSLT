@@ -16,9 +16,9 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 The observations are iid draws from an arbitrary probability measure on an
 arbitrary measurable space.  The hypothesis space is an arbitrary measurable
 space with a probability prior, and the loss is jointly measurable with values
-in `[0,1]`.  The bounds hold at every sample size `n ≥ 2` on one event, for
-every posterior that is absolutely continuous with respect to the prior and
-has an integrable log-likelihood ratio.
+in `[0,1]`.  Each bound holds on one event at every sample size `n ≥ 2`
+(`n ≥ 4` for the selected tilt), for every posterior that is absolutely
+continuous with respect to the prior with an integrable log-likelihood ratio.
 
 The proof instantiates the forward e-process of
 `ContinuousForwardPredictableMeanBesselPACBayes` on the product space
@@ -31,7 +31,7 @@ the population risk because the coordinates are independent.
 * `exists_generalForwardEmpiricalBernstein_event`: a countable catalog of
   tilts with weights that sum to one.  Any atom may be chosen after looking at
   the data, at confidence cost `log (1 / (delta * weight j))`.
-* The `_closedForm` versions replace the running-residual penalty by the
+* The `_closedForm` versions replace the hybrid Bessel penalty by the
   Bessel sample variance of the first `n` losses plus `(2 + log n) / (4 n)`.
 * `exists_generalForwardSelectedTiltEmpiricalBernstein_event`: no tilt to
   choose.  The tilt is selected from the geometric catalog for each sample
@@ -39,9 +39,9 @@ the population risk because the coordinates are independent.
   `n ≥ 4`.
 
 `GeneralObservationInfiniteEmpiricalBernsteinStitch` proves a bound for the
-same data with one square-root rate at every sample size.  The bound here
-keeps one tilt for all time; the tilt sets the sample size at which it is
-tightest.  A version for a trajectory whose next-state law depends on the
+same data with one square-root rate at every sample size.  The fixed-tilt
+bound here keeps one tilt for all time; the tilt sets the sample size at which
+it is tightest.  A version for a trajectory whose next-state law depends on the
 observed prefix is in
 `StochasticDynamics.ContinuousMeasurableTrajectoryEmpiricalBernsteinPACBayes`.
 
@@ -117,8 +117,8 @@ theorem indep_coord_prefixFiltration (mu : Measure Z) [IsProbabilityMeasure mu]
   rw [_root_.iSup_singleton] at h
   exact h
 
-/-- Under the product law, the conditional mean of a bounded measurable
-function of observation `k` given the first `k` observations is its mean. -/
+/-- Under the product law, the conditional mean of a measurable function of observation `k`
+given the first `k` observations is its Bochner integral (zero when not integrable). -/
 theorem condExp_coord_prefixFiltration (mu : Measure Z) [IsProbabilityMeasure mu]
     {f : Z → ℝ} (hf : Measurable f) (k : ℕ) :
     (Measure.infinitePi fun _ : ℕ ↦ mu)[fun x : ℕ → Z ↦ f (x k) |
@@ -283,7 +283,7 @@ theorem forwardPrefixMean_const (c : ℝ) {n : ℕ} (hn : 0 < n) :
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   field_simp
 
-/-- The running-residual penalty is at most `n` times the Bessel variance plus
+/-- The hybrid Bessel penalty is at most `n` times the Bessel variance plus
 `(2 + log n) / 4`. -/
 theorem forwardHybridBesselPenalty_le_bessel (x : ℕ → ℝ) {n : ℕ} (hn : 2 ≤ n) :
     forwardHybridBesselPenalty x n ≤
@@ -316,7 +316,7 @@ theorem forwardHybridBesselPenalty_le_bessel (x : ℕ → ℝ) {n : ℕ} (hn : 2
   rw [hmain] at hmin
   linarith
 
-/-- The posterior average of the running-residual penalty is at most `n` times
+/-- The posterior average of the hybrid Bessel penalty is at most `n` times
 the posterior average of the Bessel variance plus `(2 + log n) / 4`. -/
 theorem integral_forwardHybridBesselPenalty_le_bessel
     (posterior : Measure Θ) [IsProbabilityMeasure posterior]
@@ -375,7 +375,7 @@ theorem integral_forwardHybridBesselPenalty_le_bessel
           integral_const_mul, integral_const]
         simp
 
-/-- The width with the running-residual penalty is at most the width with the
+/-- The width with the hybrid Bessel penalty is at most the width with the
 Bessel variance. -/
 theorem forwardWidth_le_closedForm {A psi lam P V : ℝ} {n : ℕ} (hn : 2 ≤ n)
     (hlam : 0 < lam) (hpsi : 0 ≤ psi)
@@ -634,7 +634,7 @@ def forwardSelectedTiltComplexity (n : ℕ) (delta : ℝ)
     Real.log
       ((((Nat.log 4 n : ℕ) : ℝ) + 2) * (((Nat.log 4 n : ℕ) : ℝ) + 3) / delta)
 
-/-- The selected-tilt envelope with the running-residual penalty `Q` is at
+/-- The selected-tilt envelope with the hybrid Bessel penalty `Q` is at
 most the square-root width with a per-observation variance proxy `W`. -/
 theorem forwardSelectedEnvelope_le_sqrt {A Q W : ℝ} {n : ℕ} (hn : 0 < n)
     (hA : 0 < A) (hQW : Q ≤ (n : ℝ) * W) :

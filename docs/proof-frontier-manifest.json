@@ -103,11 +103,11 @@
   "schema": "FormalSLT.proof_frontier.v1",
   "source_counts": {
     "example_lean_files": 302,
-    "library_and_example_lean_lines": 229041,
+    "library_and_example_lean_lines": 229201,
     "library_lean_lines": 190041,
     "library_modules": 368,
     "theorem_map_entries": 1179,
-    "theorem_or_lemma_declarations": 8849
+    "theorem_or_lemma_declarations": 8855
   },
   "theorem_families": [
     {
