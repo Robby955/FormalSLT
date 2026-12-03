@@ -113,6 +113,12 @@ classify_witness() {
 #      pair (1/20, 9/10) the repeating path lies off the event, the first
 #      model has observed mean 1/20 and Bessel variance 0, and the
 #      theorem-produced bound on its mean score is below 97/1000)
+#   exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg /
+#     gibbs_receipt_at_4096
+#     (uniform prior over constant predictors in the unit interval, squared
+#      loss, Gibbs posterior at lam = 64, n = 4096, delta = 1/20; under the
+#      point law at 1/2 the repeating path lies off the event and the
+#      theorem-produced bound on the Gibbs risk is below 7/20)
 #   vcPacBayesBernsteinPosteriorRisk_bound
 #   empiricalBernstein_confidence_sequence_uniformPrior
 #   FormalSLT.Concentration.NamedTails.bernstein_tail (two-sided, Rademacher witness)
@@ -291,6 +297,7 @@ HEADLINE_WITNESSES=(
   "examples/CheckContinuousInfiniteEmpiricalBernsteinGaussianWitness.lean"
   "examples/CheckGeneralObservationInfiniteEmpiricalBernsteinWitness.lean"
   "examples/CheckGeneralObservationFiniteHypothesis.lean"
+  "examples/CheckGeneralObservationGibbsPosterior.lean"
   "examples/CheckFiniteJointMeanVariancePACBayes.lean"
   "examples/CheckFiniteJointMeanVarianceResidual.lean"
   "examples/CheckCountableJointMeanVariancePACBayes.lean"
