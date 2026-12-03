@@ -16,7 +16,8 @@ tilt from the statement, for iid observations from an arbitrary probability
 measure and a jointly measurable `[0,1]`-valued loss.
 
 * A finite weighted catalog of tilts has one crossing event of mass at most
-  `delta`.  Off it, any atom of the catalog may be used.
+  `delta`.  Off it, any atom with a positive tilt that meets the balance
+  condition gives a risk bound.
 * With the dyadic catalog of `FiniteEmpiricalBernsteinSqrt`, some atom is
   within a constant factor of the best tilt, which gives the bound
 
@@ -258,8 +259,11 @@ theorem reverseJointMeanVarianceCatalogBadPaths_mass_le_delta [Fintype κ]
       congr 1
       rw [← Finset.mul_sum, hw.sum_one, mul_one]
 
-/-- Off the catalog crossing event, any atom of the catalog gives the
-fixed-tilt risk bound at confidence `delta * w c`. -/
+/-- Off the catalog crossing event, any atom `c` of the catalog with a
+positive tilt `t c` that meets the balance condition gives the fixed-tilt risk
+bound at confidence `delta * w c`, for every posterior that is absolutely
+continuous with respect to the prior and has an integrable log-likelihood
+ratio. -/
 theorem reverseJointMeanVarianceCatalog_posteriorRisk_prefix_lt_of_not_mem
     [Fintype κ] (w : κ → ℝ) (hw : IsFullSupportPMF w)
     (prior posterior : Measure Θ)
@@ -369,7 +373,9 @@ theorem integral_prefixBesselVariance_mem_Icc
       _ = (1 : ℝ) / 2 := by simp
 
 /-- Square-root bound for a dyadic catalog whose last atom reaches the
-variance optimizer.  One event serves every posterior. -/
+variance optimizer.  One event serves every posterior that is absolutely
+continuous with respect to the prior and has an integrable log-likelihood
+ratio. -/
 theorem empiricalBernsteinReverseDyadic_posteriorRisk_prefix_lt_sqrt_of_not_mem
     (J N m s : ℕ) (hN : 2 ≤ N) (hm : 2 ≤ m) (hms : m ≤ s) (hsN : s ≤ N)
     (mu : Measure Z) [IsProbabilityMeasure mu]
