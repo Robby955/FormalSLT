@@ -104,6 +104,30 @@ countable sleeping-expert catalog and compete with every active declared
 expert. They do not optimize over a continuum or provide parameter-free
 coin-betting.
 
+### PAC-Bayes for a general observation law (v0.4.0)
+
+v0.4.0 adds one family of results to `FormalSLT.PACBayes`. The main theorem is
+`exists_generalInfiniteEmpiricalBernstein_event`. Around it sit a
+finite-hypothesis form (`exists_finiteHypothesisEmpiricalBernstein_event`), a
+form for a model chosen under a uniform prior
+(`exists_uniformSelectedHypothesisEmpiricalBernstein_event`), a Gibbs-posterior
+form (`exists_gibbsPosteriorEmpiricalBernstein_event`) and two forward forms
+(`exists_generalForwardFixedTiltEmpiricalBernstein_event` and its selected-tilt
+companion). The [theorem map](theorem-map.md) gives the module and role of
+each, and the [v0.4.0 release notes](releases/v0.4.0.md) show how to use them.
+
+These results take IID observations from any probability measure on a
+measurable space and a loss with values in `[0, 1]` that is jointly measurable
+in the hypothesis and the observation. Each returns one event of mass at most
+`delta` that serves every sample size in its stated range: `n >= 4` for the
+selected-tilt forward bound and `n >= 2` for the others. The general and
+forward forms cover every posterior that is absolutely continuous with respect
+to the prior with an integrable log-likelihood ratio. The Gibbs form covers
+the Gibbs posterior at a temperature that may depend on the data and on `n`.
+The finite-hypothesis forms state the event with a finite sum; under a uniform
+prior on `K` hypotheses, one chosen after looking at the data pays `log K`.
+None of them covers dependent observations or unbounded losses.
+
 ## Deprecation
 
 A renamed or improved endpoint receives a new canonical declaration. The old
