@@ -7,8 +7,10 @@
 [![Mathlib](https://img.shields.io/badge/Mathlib-905b958-blueviolet.svg)](https://github.com/leanprover-community/mathlib4)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
-FormalSLT is a Lean 4 library for statistical learning theory and modern
-finite-sample inference.
+FormalSLT is a library of mathematical proofs about machine learning, checked
+step by step by a computer (Lean 4). It covers how far to trust a model's
+measured error: on new data, after picking the best of several models, and
+when results are checked again and again.
 
 It develops reusable results in VC and Rademacher theory, metric entropy and
 chaining, PAC-Bayes bounds, confidence sequences and e-processes, and learning
