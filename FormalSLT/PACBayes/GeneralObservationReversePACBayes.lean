@@ -30,7 +30,8 @@ The main results are the crossing bound
 `reverseJointMeanVarianceBadPaths_mass_le_delta` and the risk bound
 `reverseJointMeanVariance_posteriorRisk_prefix_lt_of_not_mem`, which holds off
 the crossing event for every prefix size in the epoch and every posterior that
-is absolutely continuous with respect to the prior.
+is absolutely continuous with respect to the prior and has an integrable
+log-likelihood ratio.
 
 This is a single-epoch theorem with a fixed tilt.  It does not select a tilt,
 stitch epochs or state a square-root boundary.
@@ -581,8 +582,9 @@ theorem reverseJointMeanVarianceBadPaths_mass_le_delta
 /-! ### Change of measure -/
 
 /-- Off the crossing event, every posterior that is absolutely continuous with
-respect to the prior satisfies the score inequality with one Kullback-Leibler
-term, at every reverse time in the epoch. -/
+respect to the prior and has an integrable log-likelihood ratio satisfies the
+score inequality with one Kullback-Leibler term, at every reverse time in the
+epoch. -/
 theorem reverseJointMeanVariance_posteriorScore_lt_of_not_mem
     (prior posterior : Measure Θ)
     [IsProbabilityMeasure prior] [IsProbabilityMeasure posterior]

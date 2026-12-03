@@ -102,12 +102,12 @@
   },
   "schema": "FormalSLT.proof_frontier.v1",
   "source_counts": {
-    "example_lean_files": 292,
-    "library_and_example_lean_lines": 220980,
-    "library_lean_lines": 184652,
-    "library_modules": 356,
-    "theorem_map_entries": 1150,
-    "theorem_or_lemma_declarations": 8579
+    "example_lean_files": 301,
+    "library_and_example_lean_lines": 227773,
+    "library_lean_lines": 189273,
+    "library_modules": 367,
+    "theorem_map_entries": 1173,
+    "theorem_or_lemma_declarations": 8813
   },
   "theorem_families": [
     {
@@ -4082,6 +4082,144 @@
           "module": "PACBayes.ContinuousInfiniteEmpiricalBernsteinStitch",
           "name": "exists_continuousInfiniteEmpiricalBernstein_event",
           "summary": "Researcher-facing one-event theorem simultaneous over all n >= 2 and all admissible posterior measures on an arbitrary measurable hypothesis space"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationTransfer",
+          "name": "integral_pi_le_one_of_finiteAlphabet",
+          "summary": "Carries a moment bound proved for every finite observation type to IID draws from any probability measure, when the integrand is continuous in the first two loss moments and the observed loss values"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationVarianceMGF",
+          "name": "empiricalVariance_lowerTailMGF_tolstikhinSeldin",
+          "summary": "Lower-tail moment bound for the Bessel sample variance of a measurable [0,1] loss under any observation law, with the n^2 / (2(n-1)) coefficient"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationVarianceReverseEpoch",
+          "name": "reverseBesselProcess_martingale_of_measurable_bounded",
+          "summary": "Prefix Bessel variances form a reverse martingale for IID draws from any probability measure"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationVarianceReverseEpoch",
+          "name": "reverseBesselEpoch_crossing_mass_le_delta_of_measurable_bounded",
+          "summary": "Bounds by delta the mass of the event that the exponentiated reverse Bessel score crosses its threshold inside one epoch"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationJointMeanVarianceMGF",
+          "name": "jointMeanVarianceScore_expectation_le_one",
+          "summary": "The exponentiated joint mean and empirical-variance score has expectation at most one for every n >= 2 under any observation law"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationJointMeanVarianceReverseEpoch",
+          "name": "reverseJointMeanVarianceEpoch_crossing_mass_le_delta_of_measurable_bounded",
+          "summary": "Epoch crossing bound for the joint mean and variance score of one hypothesis under any observation law"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationReversePACBayes",
+          "name": "reverseJointMeanVariancePriorMixture_submartingale",
+          "summary": "Under joint measurability of the loss, the prior mixture of exponentiated joint scores is a reverse submartingale"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationReversePACBayes",
+          "name": "reverseJointMeanVarianceBadPaths_mass_le_delta",
+          "summary": "Bounds by delta the mass of the posterior-independent crossing event of the prior mixture inside one epoch"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationReversePACBayes",
+          "name": "reverseJointMeanVariance_posteriorRisk_prefix_lt_of_not_mem",
+          "summary": "Outside the crossing event, the fixed-tilt posterior-risk bound holds at every prefix of the epoch for every absolutely continuous posterior with integrable log-likelihood ratio"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationEmpiricalBernsteinReverseSqrt",
+          "name": "empiricalBernsteinReverseSqrtFailure_mass_le_delta",
+          "summary": "Bounds the dyadic-scale reverse-epoch event for a general observation law by delta"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationEmpiricalBernsteinReverseSqrt",
+          "name": "empiricalBernsteinReverseSqrt_posteriorRisk_prefix_lt_of_not_mem",
+          "summary": "Gives the closed-form 5/4, 5/2 empirical-Bernstein bound at every prefix of one epoch for a general observation law"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch",
+          "name": "generalInfiniteEmpiricalBernsteinFailure_mass_le_delta",
+          "summary": "Bounds by delta the mass of the stitched posterior-independent event on the infinite IID path space of any probability measure"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch",
+          "name": "generalInfiniteEmpiricalBernsteinFailure_compl_nonempty",
+          "summary": "For delta < 1 the stitched event is not the whole path space"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch",
+          "name": "generalInfiniteEmpiricalBernstein_posteriorRisk_lt_n_of_not_mem",
+          "summary": "Outside the stitched event, every admissible posterior measure satisfies the 5/2 square-root plus 5 linear bound at each n >= 2"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationInfiniteEmpiricalBernsteinStitch",
+          "name": "exists_generalInfiniteEmpiricalBernstein_event",
+          "summary": "One-event theorem simultaneous over all n >= 2 and all admissible posterior measures, for IID observations from any probability measure on a measurable space and a jointly measurable [0,1] loss"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationFiniteReduction",
+          "name": "exists_continuousInfiniteEmpiricalBernstein_event_of_general",
+          "summary": "Derives the statement of exists_continuousInfiniteEmpiricalBernstein_event from the general-observation theorem applied to the measure of a finite mass function"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationFiniteHypothesis",
+          "name": "exists_finiteHypothesisEmpiricalBernstein_event",
+          "summary": "Finite-sum form for a finite hypothesis class under a general observation law: one event for all n >= 2 and every posterior mass function, with the finite KL term"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationFiniteHypothesis",
+          "name": "exists_selectedHypothesisEmpiricalBernstein_event",
+          "summary": "One event bounds the risk of every hypothesis at every n >= 2, so a hypothesis chosen after looking at the data pays -log (prior i)"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationFiniteHypothesis",
+          "name": "exists_uniformSelectedHypothesisEmpiricalBernstein_event",
+          "summary": "Under the uniform prior on K hypotheses, a hypothesis chosen after looking at the data pays log K"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationGibbsPosterior",
+          "name": "toReal_klDiv_gibbsPosterior",
+          "summary": "KL divergence of the Gibbs posterior from the prior: -lam times the Gibbs mean of the empirical risk, minus the log partition function"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationGibbsPosterior",
+          "name": "gibbsPosterior_freeEnergy_le",
+          "summary": "The Gibbs posterior minimizes lam * Rhat_n + KL over posteriors that are absolutely continuous with respect to the prior with integrable log-likelihood ratio"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationGibbsPosterior",
+          "name": "exists_gibbsPosteriorEmpiricalBernstein_event",
+          "summary": "All-sample-size empirical-Bernstein bound for the Gibbs posterior under a general observation law; the temperature may depend on the path and on n"
+        },
+        {
+          "kind": "theorem",
+          "module": "PACBayes.GeneralObservationGibbsPosterior",
+          "name": "exists_gibbsPosteriorEmpiricalBernstein_event_of_nonneg",
+          "summary": "Gibbs bound with no divergence term: for 0 <= lam the complexity is lam plus the confidence term"
         }
       ],
       "name": "Reverse-epoch and all-sample-size empirical-Bernstein PAC-Bayes"

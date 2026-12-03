@@ -14,9 +14,10 @@ Two statements are checked for one reverse epoch with horizon `N` and endpoint
 
 * The crossing event has mass at most `delta`.
 * Off that event, every prefix size `s` with `m ≤ s ≤ N` and every posterior
-  that is absolutely continuous with respect to the uniform prior satisfy the
-  risk bound with the posterior-averaged prefix mean, the posterior-averaged
-  Bessel variance and one Kullback-Leibler term.
+  that is absolutely continuous with respect to the uniform prior and has an
+  integrable log-likelihood ratio satisfy the risk bound with the
+  posterior-averaged prefix mean, the posterior-averaged Bessel variance and
+  one Kullback-Leibler term.
 
 The tilt and the variance coefficient are fixed.  This is not a bound that is
 uniform over all sample sizes.  The last two statements instantiate the pair
@@ -65,8 +66,10 @@ theorem uniform_squaredLoss_badPaths_mass_le_delta
     volume volume N m hN hm squaredLoss_measurable_uncurry squaredLoss_mem_Icc
     ht heta hkappa hdelta
 
-/-- Off the crossing event, every posterior on predictors satisfies the
-single-epoch risk bound at every prefix size in the epoch. -/
+/-- Off the crossing event, every posterior on predictors that is absolutely
+continuous with respect to the uniform prior and has an integrable
+log-likelihood ratio satisfies the single-epoch risk bound at every prefix
+size in the epoch. -/
 theorem uniform_squaredLoss_posteriorRisk_prefix_lt
     (posterior : Measure I) [IsProbabilityMeasure posterior]
     (hposterior : posterior ≪ (volume : Measure I))

@@ -36,10 +36,15 @@ be substituted after the data because the same event is uniform over all
 eligible posteriors. The empirical variance is the posterior average of each
 hypothesis's Bessel variance, not the variance of the posterior-averaged loss.
 
-The observation space remains finite-valued. The proof uses reverse
-exchangeability, reverse dyadic epochs, and countable stitching. It is an
-all-sample-size offline theorem, not a forward e-process, optional-stopping
-result, continuous-observation theorem, or all-real tilt optimizer.
+The observation space of this theorem is finite-valued.
+`exists_generalInfiniteEmpiricalBernstein_event` proves the same bound, with
+the same constants and complexity term, for IID observations from any
+probability measure on a measurable space. Its one added hypothesis is that
+the loss is jointly measurable in the hypothesis and the observation, so
+real-valued observations with squared loss are covered. Both proofs use
+reverse exchangeability, reverse dyadic epochs, and countable stitching. Both
+are all-sample-size offline theorems, not forward e-processes,
+optional-stopping results, or all-real tilt optimizers.
 
 ### Adaptive trajectory inference
 

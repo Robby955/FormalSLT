@@ -68,7 +68,8 @@ keeping the required boundary, separability, and modulus assumptions explicit.
 
 For an infinite IID sequence, one event controls every sample size `n ≥ 2` and
 every admissible posterior. The bound uses Bessel sample variance and
-measure-theoretic KL divergence. A separate forward construction handles
+measure-theoretic KL divergence, and the observations may follow any
+probability law on a measurable space. A separate forward construction handles
 predictable residuals for sequential use. One countable
 master e-process can also cover a fixed catalog of history-dependent,
 predictable tilt strategies. A finite product-catalog theorem goes further:
@@ -88,6 +89,8 @@ parameter-free continuum coin-betting result.
 [Lean source](./FormalSLT/PACBayes/ContinuousInfiniteEmpiricalBernsteinStitch.lean) ·
 [checker](./examples/CheckContinuousInfiniteEmpiricalBernsteinStitch.lean) ·
 [positive-KL example](./examples/CheckContinuousInfiniteEmpiricalBernsteinGaussianWitness.lean) ·
+[general observation law](./FormalSLT/PACBayes/GeneralObservationInfiniteEmpiricalBernsteinStitch.lean) ·
+[real-valued example](./examples/CheckGeneralObservationInfiniteEmpiricalBernsteinWitness.lean) ·
 [model--strategy posterior](./FormalSLT/PACBayes/ForwardPredictableStrategyPACBayes.lean) ·
 [predictable-strategy master](./FormalSLT/PACBayes/ForwardPredictableStrategyPACBayesCountable.lean) ·
 [measurable countable master](./FormalSLT/PACBayes/ContinuousForwardPredictableMeanBesselPACBayesCountable.lean) ·

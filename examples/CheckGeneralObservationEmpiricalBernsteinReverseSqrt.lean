@@ -15,8 +15,9 @@ endpoint `2 ≤ m ≤ N`.
 * The crossing event is measurable.
 * It has mass at most `delta`.
 * Off it, every prefix size `s` with `m ≤ s ≤ N` and every posterior that is
-  absolutely continuous with respect to the prior satisfy the square-root
-  bound.  No tilt appears in the statement.
+  absolutely continuous with respect to the prior and has an integrable
+  log-likelihood ratio satisfy the square-root bound.  No tilt appears in the
+  statement.
 
 The bound covers one epoch with a finite horizon.  It is not uniform over all
 sample sizes.
@@ -73,8 +74,9 @@ theorem uniform_squaredLoss_sqrtFailure_mass_le_delta
     N m hN hm volume prior squaredLoss_measurable_uncurry squaredLoss_mem_Icc
     hdelta
 
-/-- Off the crossing event, every posterior on predictors satisfies the
-square-root bound at every prefix size in the epoch. -/
+/-- Off the crossing event, every posterior on predictors that is absolutely
+continuous with respect to the prior and has an integrable log-likelihood
+ratio satisfies the square-root bound at every prefix size in the epoch. -/
 theorem uniform_squaredLoss_posteriorRisk_prefix_lt_sqrt
     (prior posterior : Measure I)
     [IsProbabilityMeasure prior] [IsProbabilityMeasure posterior]

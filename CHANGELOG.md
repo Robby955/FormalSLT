@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+- Extended the all-sample-size empirical-Bernstein PAC-Bayes bound from
+  finite-valued observations to IID observations from any probability
+  measure on a measurable space, for a `[0,1]` loss that is jointly
+  measurable in the hypothesis and the observation.
+  `exists_generalInfiniteEmpiricalBernstein_event` keeps the constants and
+  complexity term of the finite-observation theorem and recovers its
+  statement. Lean examples cover squared-loss regression with real-valued
+  observations and a numerical receipt with a bound below one.
+- Added a finite-hypothesis form of that bound. One event bounds the risk of
+  every model at every sample size, so a model chosen after looking at
+  real-valued scores pays `log K` among `K` models. A downstream example
+  selects between two models.
+- Added the same bound for the Gibbs posterior on an arbitrary hypothesis
+  space, with a temperature that may depend on the data and the sample size.
+  For a nonnegative temperature `lam` the divergence term is at most `lam`,
+  and the Gibbs posterior minimizes `lam * Rhat + KL` over all posteriors.
+  A Lean example checks a risk bound below `7/20` for a posterior with a
+  density.
+- Added a replay benchmark that evaluates the bound at every sample size on
+  real-valued streams, including rows resampled from the tracked occupancy
+  predictions.
+
 ## v0.3.0
 
 - Added all-time trajectory risk bounds that allow model selection after

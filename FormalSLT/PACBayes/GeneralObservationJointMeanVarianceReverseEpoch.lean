@@ -368,8 +368,8 @@ theorem reverseMeanProcess_martingale_of_measurable_bounded
 
 /-- Fixed-endpoint normalized joint mean and Bessel-variance score along
 reverse prefix time, for one loss function under a general observation law.
-At reverse time `N - m` it is `jointMeanVarianceScore` on the first `m`
-observations. -/
+For `2 ≤ m ≤ N`, at reverse time `N - m` it is `jointMeanVarianceScore` on the
+first `m` observations. -/
 def reverseJointMeanVarianceScore (N : ℕ) (hN : 2 ≤ N) (m : ℕ)
     (mu : Measure Z) (ell : Z → ℝ) (t eta : ℝ) :
     ℕ → (Fin N → Z) → ℝ :=
