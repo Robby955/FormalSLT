@@ -174,11 +174,11 @@ theorem hoeffding_mean_tail_twoSided
         (((⟨(1 / n : ℝ) ^ 2, sq_nonneg _⟩ * (‖b - a‖₊ / 2) ^ 2 : ℝ≥0)) : ℝ)
         = (1 / n : ℝ) ^ 2 * ((b - a) / 2) ^ 2 := by
       intro _
-      rw [NNReal.coe_mul]
-      congr 1
-      rw [NNReal.coe_pow, NNReal.coe_div, coe_nnnorm, Real.norm_eq_abs,
-        abs_of_nonneg hba.le]
-      norm_num
+      -- After coercion the two proxies differ only by the norm of b - a.
+      change
+        (1 / n : ℝ) ^ 2 * (‖b - a‖ / 2) ^ 2 =
+          (1 / n : ℝ) ^ 2 * ((b - a) / 2) ^ 2
+      rw [Real.norm_eq_abs, abs_of_nonneg hba.le]
     rw [Finset.sum_congr rfl (fun i _ => hterm i), Finset.sum_const, Finset.card_univ,
       Fintype.card_fin, nsmul_eq_mul]
     field_simp [hnNe]

@@ -111,7 +111,7 @@ theorem measurable_prefixSampleMean_uncurry {N u : ℕ} (hu : u ≤ N)
   have hcoord : Measurable
       (fun (q : Θ × (Fin N → Z)) (j : Fin u) ↦
         ell q.1 (samplePrefix hu q.2 j)) :=
-    measurable_pi_lambda _ fun j ↦
+    measurable_pi_iff.mpr fun j ↦
       hell_meas.comp (measurable_fst.prodMk
         ((measurable_pi_apply (Fin.castLE hu j)).comp measurable_snd))
   exact continuous_sampleMean.measurable.comp hcoord
@@ -125,7 +125,7 @@ theorem measurable_prefixBesselVariance_uncurry {N u : ℕ} (hu : u ≤ N)
   have hcoord : Measurable
       (fun (q : Θ × (Fin N → Z)) (j : Fin u) ↦
         ell q.1 (samplePrefix hu q.2 j)) :=
-    measurable_pi_lambda _ fun j ↦
+    measurable_pi_iff.mpr fun j ↦
       hell_meas.comp (measurable_fst.prodMk
         ((measurable_pi_apply (Fin.castLE hu j)).comp measurable_snd))
   exact continuous_sampleVarianceBessel.measurable.comp hcoord
@@ -642,7 +642,7 @@ theorem measurable_prefixSampleMean_parameter {N u : ℕ} (hu : u ≤ N)
     Measurable (fun θ ↦ prefixSampleMean hu (ell θ) x) := by
   have hcoord : Measurable
       (fun (θ : Θ) (j : Fin u) ↦ ell θ (samplePrefix hu x j)) :=
-    measurable_pi_lambda _ fun _ ↦ hell_meas.of_uncurry_right
+    measurable_pi_iff.mpr fun _ ↦ hell_meas.of_uncurry_right
   exact continuous_sampleMean.measurable.comp hcoord
 
 /-- For a fixed path, the prefix Bessel variance is measurable in the
@@ -653,7 +653,7 @@ theorem measurable_prefixBesselVariance_parameter {N u : ℕ} (hu : u ≤ N)
     Measurable (fun θ ↦ prefixBesselVariance hu (ell θ) x) := by
   have hcoord : Measurable
       (fun (θ : Θ) (j : Fin u) ↦ ell θ (samplePrefix hu x j)) :=
-    measurable_pi_lambda _ fun _ ↦ hell_meas.of_uncurry_right
+    measurable_pi_iff.mpr fun _ ↦ hell_meas.of_uncurry_right
   exact continuous_sampleVarianceBessel.measurable.comp hcoord
 
 /-- The population risk is integrable in the hypothesis under every

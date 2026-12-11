@@ -29,7 +29,7 @@ def natSamplePrefix (N : ℕ) (x : ℕ → Z) : Fin N → Z :=
 
 theorem measurable_natSamplePrefix (N : ℕ) :
     Measurable (natSamplePrefix (Z := Z) N) := by
-  exact measurable_pi_lambda _ fun k ↦ measurable_pi_apply k.1
+  exact measurable_pi_iff.mpr fun k ↦ measurable_pi_apply k.1
 
 /-- Restricting an infinite iid path to `Fin N` preserves the finite iid
 product law. -/

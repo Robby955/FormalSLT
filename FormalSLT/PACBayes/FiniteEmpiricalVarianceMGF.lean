@@ -222,14 +222,14 @@ theorem finitePairBlocks_lowerTailMGF
         p z * p w * Real.exp (t * (V - pairVarianceKernel ℓ i z w))) ≤
       ∏ _r : Fin m,
         Real.exp (t ^ (2 : Nat) * V / 4) := by
-          apply Finset.prod_le_prod
-          · intro r _hr
-            exact Finset.sum_nonneg (fun z _hz =>
+          -- Both products repeat the same pair bound over all m blocks.
+          simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+          apply pow_le_pow_left₀
+          · exact Finset.sum_nonneg (fun z _hz =>
               Finset.sum_nonneg (fun w _hw =>
                 mul_nonneg (mul_nonneg (hp.nonneg z) (hp.nonneg w))
                   (Real.exp_pos _).le))
-          · intro r _hr
-            exact pairVarianceKernel_lowerTailMGF
+          · exact pairVarianceKernel_lowerTailMGF
               p hp ℓ i hℓ ht
     _ = Real.exp
         (lam ^ (2 : Nat) * finitePopulationVariance p ℓ i /

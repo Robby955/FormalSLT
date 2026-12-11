@@ -60,7 +60,7 @@ theorem measurable_sampleVarianceBessel_comp {n : ℕ} {ell : Z → ℝ}
     Measurable
       (fun x : Fin n → Z ↦ sampleVarianceBessel (fun k ↦ ell (x k))) :=
   continuous_sampleVarianceBessel.measurable.comp
-    (measurable_pi_lambda _ fun k ↦ hell_meas.comp (measurable_pi_apply k))
+    (measurable_pi_iff.mpr fun k ↦ hell_meas.comp (measurable_pi_apply k))
 
 /-- A measurable `[0,1]`-valued loss is square integrable under a probability
 law. -/

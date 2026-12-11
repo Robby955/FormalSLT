@@ -257,13 +257,17 @@ jobs:
           find FormalSLT/ -name '*.lean' | wc -l
 
   downstream:
-    name: downstream (${{ matrix.os }})
+    name: ${{ matrix.consumer }} (${{ matrix.os }})
     needs: scope
     if: needs.scope.result == 'success' && needs.scope.outputs.scope == 'full'
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        consumer: [downstream]
+        include:
+          - os: ubuntu-latest
+            consumer: statsmllib-gibbs
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
@@ -273,10 +277,5 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/464c9d28395000a2a0128e07081e4956d50eced2/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Get downstream Mathlib cache
-        working-directory: tests/downstream
-        run: lake exe cache get
-
       - name: Build downstream consumer
-        working-directory: tests/downstream
-        run: lake build Downstream
+        run: make ${{ matrix.consumer }}

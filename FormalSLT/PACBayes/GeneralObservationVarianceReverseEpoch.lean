@@ -58,7 +58,7 @@ theorem measurable_prefixBesselVariance_ambient {N t : ℕ} (ht : t ≤ N)
     Measurable (prefixBesselVariance ht ell) := by
   have hcoord : Measurable
       (fun (x : Fin N → Z) (k : Fin t) ↦ ell (samplePrefix ht x k)) :=
-    measurable_pi_lambda _ fun k ↦
+    measurable_pi_iff.mpr fun k ↦
       hell_meas.comp (measurable_pi_apply (Fin.castLE ht k))
   exact continuous_sampleVarianceBessel.measurable.comp hcoord
 

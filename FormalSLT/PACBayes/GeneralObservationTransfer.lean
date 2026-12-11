@@ -61,7 +61,7 @@ theorem pushforwardMass_isPMF (mu : Measure Z) [IsProbabilityMeasure mu]
     {G : Z → F} (hG : Measurable G) : IsPMF (pushforwardMass mu G) := by
   refine ⟨fun a ↦ measureReal_nonneg, ?_⟩
   haveI : IsProbabilityMeasure (mu.map G) :=
-    Measure.isProbabilityMeasure_map hG.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hG.aemeasurable).mpr inferInstance
   have hsum : ∑ a : F, (mu.map G) {a} = 1 := by
     rw [sum_measure_singleton]
     simp
@@ -102,13 +102,13 @@ theorem integral_pi_comp_eq_finiteProductSum (mu : Measure Z)
         finiteProductSampleWeight (pushforwardMass mu G) S * Ψ S := by
   have hp := pushforwardMass_isPMF mu hG
   haveI : IsProbabilityMeasure (mu.map G) :=
-    Measure.isProbabilityMeasure_map hG.aemeasurable
+    (Measure.isProbabilityMeasure_map_iff hG.aemeasurable).mpr inferInstance
   have hmap :
       (Measure.pi (fun _ : Fin n ↦ mu)).map (fun x k ↦ G (x k)) =
         Measure.pi (fun _ : Fin n ↦ mu.map G) :=
     Measure.pi_map_pi (fun _ ↦ hG.aemeasurable)
   have hmeas : Measurable (fun (x : Fin n → Z) (k : Fin n) ↦ G (x k)) :=
-    measurable_pi_lambda _ fun k ↦ hG.comp (measurable_pi_apply k)
+    measurable_pi_iff.mpr fun k ↦ hG.comp (measurable_pi_apply k)
   rw [← integral_productMeasure_eq_finiteProductSum hp Ψ,
     pushforwardMass_toMeasure mu hG, ← hmap,
     integral_map hmeas.aemeasurable
@@ -230,7 +230,7 @@ theorem integral_pi_le_one_of_finiteAlphabet
       (fun j ↦ Eventually.of_forall fun x ↦ ?_)
       (Eventually.of_forall fun x ↦ ?_)
     · have hcoord : Measurable (fun (x : Fin n → Z) (k : Fin n) ↦ g j (x k)) :=
-        measurable_pi_lambda _ fun k ↦
+        measurable_pi_iff.mpr fun k ↦
           (g j).measurable.comp (measurable_pi_apply k)
       exact (hΦ.measurable.comp
         (measurable_const.prodMk (measurable_const.prodMk hcoord))).aestronglyMeasurable

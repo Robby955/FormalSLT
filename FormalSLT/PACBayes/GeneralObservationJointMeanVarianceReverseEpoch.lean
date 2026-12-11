@@ -92,7 +92,7 @@ theorem measurable_sampleMean_comp {n : ℕ} {ell : Z → ℝ}
     (hell_meas : Measurable ell) :
     Measurable (fun x : Fin n → Z ↦ sampleMean (fun k ↦ ell (x k))) :=
   continuous_sampleMean.measurable.comp
-    (measurable_pi_lambda _ fun k ↦ hell_meas.comp (measurable_pi_apply k))
+    (measurable_pi_iff.mpr fun k ↦ hell_meas.comp (measurable_pi_apply k))
 
 /-- The prefix mean of a measurable loss is measurable on the horizon product
 space. -/
@@ -101,7 +101,7 @@ theorem measurable_prefixSampleMean_ambient {N t : ℕ} (ht : t ≤ N)
     Measurable (prefixSampleMean ht ell) := by
   have hcoord : Measurable
       (fun (x : Fin N → Z) (k : Fin t) ↦ ell (samplePrefix ht x k)) :=
-    measurable_pi_lambda _ fun k ↦
+    measurable_pi_iff.mpr fun k ↦
       hell_meas.comp (measurable_pi_apply (Fin.castLE ht k))
   exact continuous_sampleMean.measurable.comp hcoord
 
