@@ -1746,3 +1746,11 @@ flowchart BT
     finite_chain --> finite_dudley
     defs --> stability
 ```
+
+## Brier risk certificates for iid forecasts
+
+The [CSV risk certificate](../applications/brier_monitor/iid-risk.md) applies
+the empirical-Bernstein theorem to a forecast selected from a fixed catalog.
+The [Lean module](../FormalSLT/Applications/IidBrierRiskCertificate.lean)
+exports `anytime_event` for repeated inspection and `fixed_event` for the
+Hoeffding comparison at one prespecified sample size.

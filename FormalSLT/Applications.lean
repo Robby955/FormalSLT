@@ -33,6 +33,7 @@ import FormalSLT.Applications.GJPBrierMonitorReplayReceipt
 import FormalSLT.Applications.GJPBrierMonitorReplayPath
 import FormalSLT.Applications.GJPBrierMonitorCountableStrategyCertificate
 import FormalSLT.Applications.CompactHalfTiltBrierCertificate
+import FormalSLT.Applications.IidBrierRiskCertificate
 
 /-!
 # FormalSLT applications

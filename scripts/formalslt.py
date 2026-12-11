@@ -22,6 +22,7 @@ from typing import Any, Iterable
 import formalslt_certificate as certificate_engine
 import formalslt_brier_certificate as tabular_certificate
 import formalslt_brier_streaming as streaming_brier
+import formalslt_iid_risk as iid_risk
 import formalslt_brier_tabular as tabular_brier
 import verify_formalslt_brier_tabular as tabular_replay
 
@@ -47,6 +48,13 @@ PROFILE_REGISTRY: dict[str, dict[str, str]] = {
 
 AVAILABLE_PROFILES: dict[str, dict[str, str]] = {
     **PROFILE_REGISTRY,
+    iid_risk.PROFILE: {
+        "analysis": "iid-risk",
+        "input_kind": "binary-outcome-forecast-csv",
+        "claim_scope": "expected Brier loss of a selected model",
+        "coverage_use": "IID_ROWS_FIXED_CATALOG",
+        "status": "SUPPORTED",
+    },
     tabular_certificate.PROFILE: {
         "analysis": "brier_monitor",
         "input_kind": "chronological-scaled-integer-csv-or-parquet",
@@ -407,6 +415,8 @@ def parser() -> argparse.ArgumentParser:
         description="Issue and verify registered FormalSLT statistical certificates.",
     )
     commands = root.add_subparsers(dest="command", required=True)
+
+    iid_risk.register(commands)
 
     profiles_parser = commands.add_parser("profiles", help="list theorem-backed profiles")
     profiles_parser.add_argument("--json", action="store_true")

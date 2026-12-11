@@ -1,0 +1,22 @@
+{
+  "anytime_upper": "24033/250000",
+  "bessel_variance": "78883996474244091868277/2864727477181567670400000",
+  "fixed_hoeffding_upper": "16711/200000",
+  "input_sha256": "4c535644fc385a46f46903ffc768af99b8b32eb5c23937f87b26d1b5502b0e0e",
+  "mean_brier": "176640893137/2931941529600",
+  "profile": "iid-selected-brier-v1",
+  "proof_sha256": "9c69b0dc1929fa25fbfa2ebf898a312b6e0e18fa83d0d2583ff6f4bd9f33872b",
+  "protocol": {
+    "delta": "1/20",
+    "fixed_horizon": 4096,
+    "models": [
+      "constant_train_prevalence",
+      "logistic_all_sensor"
+    ],
+    "outcome": "outcome",
+    "scale": 65535
+  },
+  "rows": 4096,
+  "selected_index": 1,
+  "selected_model": "logistic_all_sensor"
+}
