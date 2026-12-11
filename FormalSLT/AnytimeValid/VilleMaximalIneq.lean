@@ -86,7 +86,7 @@ theorem ville_maximal_ineq [IsFiniteMeasure μ]
       rw [hfun, integral_neg]
     simp only [key] at hmono
     rw [stoppedValue_const] at hmono
-    linarith
+    simpa only [Pi.neg_apply, integral_neg, neg_le_neg_iff] using hmono
   calc a * μ.real evt ≤ ∫ ω in evt, stoppedValue M τ ω ∂μ := hB
     _ ≤ ∫ ω, stoppedValue M τ ω ∂μ := hC
     _ ≤ ∫ ω, M 0 ω ∂μ := hD

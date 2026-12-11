@@ -52,6 +52,15 @@ api:
 downstream:
 	cd tests/downstream && lake exe cache get && lake build Downstream
 
+# Verify the Gibbs posterior example against StatsMLlib's Lean 4.35 pin.
+statsmllib-gibbs:
+	cd tests/statsmllib-gibbs && lake exe cache get \
+	  Mathlib.Data.ENNReal.BigOperators Mathlib.Data.Real.Basic \
+	  Mathlib.InformationTheory.KullbackLeibler.Basic Mathlib.MeasureTheory.MeasurableSpace.Invariants \
+	  Mathlib.MeasureTheory.Measure.ProbabilityMeasure Mathlib.Probability.Martingale.OptionalStopping \
+	  Mathlib.Probability.Moments.SubGaussian Mathlib.Probability.ProbabilityMassFunction.Integrals \
+	  Mathlib.Probability.ProductMeasure Mathlib.Tactic && lake build GibbsExample
+
 # Run the Python self-tests for repository audit tooling.
 python-tests:
 	python3 -m pytest -q tests
@@ -277,7 +286,7 @@ verify-controlled-queue-structured-ope-prospective-receipt:
 	env LEAN_NUM_THREADS=2 lake env lean \
 		FormalSLT/Applications/ControlledQueueProspectiveStructuredOPEData.lean
 
-.PHONY: sweep build examples tutorials verify-random-refresh-load index api downstream python-tests \
+.PHONY: sweep build examples tutorials verify-random-refresh-load index api downstream statsmllib-gibbs python-tests \
 	verify-release-asset-packaging \
 	generate-controlled-queue-model check-controlled-queue-model verify-controlled-queue-model \
 	generate-controlled-queue-trace check-controlled-queue-trace verify-controlled-queue-trace \

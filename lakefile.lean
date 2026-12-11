@@ -2,6 +2,8 @@ import Lake
 open Lake DSL
 
 package «formal-slt» where
+  -- A downstream package on another toolchain can isolate its compiled modules.
+  buildDir := (get_config? buildDir).map System.FilePath.mk |>.getD defaultBuildDir
   -- Formal Statistical Learning Theory in Lean 4.
   -- Verified results: Rademacher complexity, Massart's lemma,
   -- Sauer-Shelah, VC-style sample complexity, ERM generalization.

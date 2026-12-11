@@ -189,7 +189,13 @@ make examples
 make tutorials
 make api
 make downstream
+make statsmllib-gibbs
 ```
+
+The [StatsMLlib Gibbs example](./tests/statsmllib-gibbs/GibbsExample.lean)
+builds on Lean and mathlib 4.35.0. For two binary forecasters on i.i.d. outcomes,
+it bounds the Gibbs-weighted Brier risk at every sample size from two onward,
+even when the inverse temperature is chosen after seeing the sample.
 
 [Verification details](https://robby955.github.io/FormalSLT/readers/verification/)
 
