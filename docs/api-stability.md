@@ -1,6 +1,6 @@
 # Public API stability
 
-FormalSLT v0.3 retains the four v0.2 imports and the 19 checked signatures
+FormalSLT v0.5 retains the four v0.2 imports and the 19 checked signatures
 below. Its downstream package also checks a
 [worked predictor selection proof](../tests/downstream/Downstream/SelectedPredictor.lean)
 through the stochastic-dynamics import. It specializes
@@ -52,7 +52,7 @@ statements.
 - `FormalSLT.VC.VCRademacher.empiricalRademacherComplexity_le_massart_effective`
 - `FormalSLT.VC.VCSampleComplexity.vc_erm_excessRisk_tail`
 
-For patch releases in the v0.2.x and v0.3.x lines, supported import paths and allowlisted
+For patch releases from v0.2.x through v0.5.x, supported import paths and allowlisted
 declaration names and types will remain source compatible. Their public axiom
 set will not expand beyond `propext`, `Classical.choice`, and `Quot.sound`.
 Proof bodies and internal import structure may change.
@@ -127,6 +127,18 @@ the Gibbs posterior at a temperature that may depend on the data and on `n`.
 The finite-hypothesis forms state the event with a finite sum; under a uniform
 prior on `K` hypotheses, one chosen after looking at the data pays `log K`.
 None of them covers dependent observations or unbounded losses.
+
+### Risk certificates for binary forecasts (v0.5.0)
+
+The [CSV guide](../applications/brier_monitor/iid-risk.md) covers two opt-in
+modules. `FormalSLT.Applications.IidBrierRiskCertificate` bounds expected
+Brier loss after selecting a predictor. In
+`FormalSLT.Applications.EnsembleBrierRisk`, `anytime_blend_event` covers
+all convex weights at every prefix of length at least two. The
+`fixed_blend_event` theorem covers all convex weights at a prespecified
+sample size. The [v0.5.0 release notes](releases/v0.5.0.md) include replay
+commands. The patch-level signature guarantee covers the 19 declarations
+listed above.
 
 ## Deprecation
 
