@@ -102,12 +102,12 @@
   },
   "schema": "FormalSLT.proof_frontier.v1",
   "source_counts": {
-    "example_lean_files": 303,
-    "library_and_example_lean_lines": 229456,
-    "library_lean_lines": 190288,
-    "library_modules": 369,
+    "example_lean_files": 304,
+    "library_and_example_lean_lines": 229709,
+    "library_lean_lines": 190524,
+    "library_modules": 370,
     "theorem_map_entries": 1179,
-    "theorem_or_lemma_declarations": 8866
+    "theorem_or_lemma_declarations": 8877
   },
   "theorem_families": [
     {

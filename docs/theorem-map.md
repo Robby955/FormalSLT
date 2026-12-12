@@ -1754,3 +1754,9 @@ the empirical-Bernstein theorem to a forecast selected from a fixed catalog.
 The [Lean module](../FormalSLT/Applications/IidBrierRiskCertificate.lean)
 exports `anytime_event` for repeated inspection and `fixed_event` for the
 Hoeffding comparison at one prespecified sample size.
+
+For weighted probabilities, [ensemble risk](../FormalSLT/Applications/EnsembleBrierRisk.lean)
+expands the squared loss into pairwise error products. The theorems
+`anytime_blend_event` and `fixed_blend_event` cover all convex weights
+simultaneously. For two models, `optimal_two` verifies a minimizer of the
+resulting quadratic upper bound.

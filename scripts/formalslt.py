@@ -48,6 +48,13 @@ PROFILE_REGISTRY: dict[str, dict[str, str]] = {
 
 AVAILABLE_PROFILES: dict[str, dict[str, str]] = {
     **PROFILE_REGISTRY,
+    iid_risk.ENSEMBLE_PROFILE: {
+        "analysis": "iid-risk",
+        "input_kind": "binary-outcome-forecast-csv",
+        "claim_scope": "expected Brier loss of a weighted probability forecast",
+        "coverage_use": "IID_ROWS_FIXED_CATALOG",
+        "status": "SUPPORTED",
+    },
     iid_risk.PROFILE: {
         "analysis": "iid-risk",
         "input_kind": "binary-outcome-forecast-csv",

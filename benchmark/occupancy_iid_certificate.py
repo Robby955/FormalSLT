@@ -12,11 +12,11 @@ from pathlib import Path
 
 from general_observation_empirical_bernstein import (
     DEFAULT_HORIZON, DEFAULT_SEED, OCCUPANCY_CSV, OCCUPANCY_MODELS, OCCUPANCY_SCALE,
-    REPO_ROOT, _occupancy_table, occupancy_population_risk_exact,
+    REPO_ROOT, _occupancy_table,
 )
 
 
-def replay(out: Path) -> None:
+def replay(out: Path, optimize: bool = False) -> None:
     if out.exists():
         raise ValueError(f"output already exists: {out}")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -36,16 +36,29 @@ def replay(out: Path) -> None:
         receipt = bundle / "receipt"
         args = [str(stream), "--models", *OCCUPANCY_MODELS, "--scale", str(OCCUPANCY_SCALE),
                 "--fixed-horizon", str(DEFAULT_HORIZON), "--delta", "1/20"]
+        if optimize:
+            args.append("--optimize-weights")
         subprocess.run([str(cli), "iid-risk", *args, "--out", str(receipt)], check=True)
         result = json.loads((receipt / "certificate.json").read_text())
-        truth = occupancy_population_risk_exact()[result["selected_index"]]
+        if optimize:
+            weights = tuple(map(Fraction, result["protocol"]["weights"]))
+            label = "Blended forecast"
+        else:
+            weights = tuple(int(i == result["selected_index"]) for i in range(len(OCCUPANCY_MODELS)))
+            label = result["selected_model"]
+        truth = sum((sum(w * Fraction(q, OCCUPANCY_SCALE) for w, q in zip(weights, qs)) - y) ** 2
+                    for y, qs in table) / len(table)
         print(f"Source {OCCUPANCY_CSV.name}, {len(table)} rows, replicate 0, seed {DEFAULT_SEED}.")
-        print(f"{result['selected_model']} observed Brier {float(Fraction(result['mean_brier'])):.6f}; "
+        print(f"{label} observed Brier {float(Fraction(result['mean_brier'])):.6f}; "
               f"empirical-law expected Brier {float(truth):.6f} ({truth}).")
+        if out.exists():
+            raise ValueError(f"output already exists: {out}")
         bundle.rename(out)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", required=True, type=Path)
-    replay(parser.parse_args().out)
+    parser.add_argument("--optimize-weights", action="store_true")
+    args = parser.parse_args()
+    replay(args.out, args.optimize_weights)

@@ -27,8 +27,10 @@ uses the same theorem to check a Brier-risk upper bound of 0.073268 over
 8,224 observations.
 
 For held-out iid predictions, the [risk certificate CLI](./applications/brier_monitor/iid-risk.md)
-reads a CSV, selects the lowest-loss forecast, and checks an anytime upper bound on
-its expected Brier loss in Lean. A fixed-horizon Hoeffding bound is available for comparison.
+checks an anytime upper bound on the expected Brier loss of a single model or
+a weighted forecast. With two models it can find the blend with the lowest
+certified bound. The [email benchmark](./benchmark/README.md#weighted-forecasts-on-held-out-email)
+includes the forecasts and Lean proof for 2,398 held-out messages.
 
 [Documentation](https://robby955.github.io/FormalSLT/) ·
 [Theorem map](./docs/theorem-map.md) ·

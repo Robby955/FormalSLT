@@ -84,6 +84,9 @@ def test_kernel_rejects_lowered_endpoint(tmp_path):
     report, proof = risk.analyze(CSV, SPEC)
     cap = risk.lit(Fraction(report["anytime_upper"]))
     path = tmp_path / "Lowered.lean"
+    path.write_text(proof)
+    risk.check_lean(path)
+    assert cap in proof
     path.write_text(proof.replace(cap, "(0 : ℝ)"))
     with pytest.raises(ValueError, match="Lean rejected"):
         risk.check_lean(path)
