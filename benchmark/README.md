@@ -5,6 +5,65 @@ the checked Lean surface. They use only the Python 3 standard library unless a
 script says otherwise. Benchmark output is empirical evidence or repository
 metadata, not an extension of the formal theorem statement.
 
+## Weighted forecasts on held-out email
+
+Two predictors estimate whether an email is spam from disjoint features.
+The ensemble averages their probabilities, then scores that probability
+against the binary outcome. Its mean Brier loss over 2,398 held-out emails
+is **0.084836**, compared with **0.092027** for the word model and **0.122195**
+for the typography model. Averaging the two losses would give **0.107111**.
+These are sample means. The certificate bounds expected loss under the
+assumption that the evaluation rows are iid given the fitted models.
+Repeated messages and shared senders can violate that assumption. The
+collection reflects one historical email environment.
+
+From the repository root, use the [tracked forecasts](output/spambase-ensemble-v1.csv)
+to issue and verify a certificate offline after building the checker.
+
+```sh
+python3 benchmark/spambase_ensemble.py --out spam-receipt
+bin/formalslt verify-iid-risk benchmark/output/spambase-ensemble-v1.csv \
+  --models words typography --weights 1/2 1/2 --scale 10000 \
+  --fixed-horizon 2398 --receipt spam-receipt
+```
+
+The equal-weight forecast has a 95% anytime upper bound of **0.141606**
+and a fixed-horizon upper bound of **0.117607**. The
+[optimized receipt](../applications/brier_monitor/generated/spambase-ensemble-v1/certificate.json)
+assigns 72553/112706 of the weight to the word model. Its observed loss was
+**0.082341**, its anytime upper bound **0.139277**, and its fixed upper bound
+**0.115111**. Lean checks that the chosen weights minimize the anytime
+bound built from the rounded pairwise endpoints. The
+[verification command](../applications/brier_monitor/iid-risk.md#reproduce-the-email-benchmark)
+recreates the proof from the same rows.
+
+To refit the two models, pass the [UCI archive](https://archive.ics.uci.edu/static/public/94/spambase.zip).
+The script checks the SHA-256 of `spambase.data` and compares the regenerated
+predictions byte for byte with the tracked CSV before running Lean.
+
+```sh
+python3 benchmark/spambase_ensemble.py --archive spambase.zip --out spam-refit
+```
+
+- **Split.** The script hashes the 57 input features in canonical rational
+  form, excluding the label. A first SHA-256 byte below 128 assigns the row
+  to evaluation. This keeps identical feature vectors together. Training uses
+  2,203 emails and evaluation uses the remaining 2,398, including 946 spam
+  messages. The source groups emails by outcome. The replay orders the
+  evaluation rows by a separate hash of the original row number.
+- **Models.** The word model groups emails by the presence of `remove`, `free`,
+  `000`, `money`, `hp`, and `george`. The typography model uses the presence of
+  `!` and `$`, a longest uppercase run of at least 10, an average run of at
+  least 3, and at least 100 uppercase letters in total. Each bucket predicts
+  its training spam rate with one extra count per class, rounded to the
+  nearest 1/10,000 with ties to even. Both forecasts receive weight 1/2.
+
+The forecast CSV adapts [Spambase](https://archive.ics.uci.edu/dataset/94/spambase)
+by Mark Hopkins, Erik Reeber, George Forman and Jaap Suermondt (1999), UCI
+Machine Learning Repository, [DOI 10.24432/C53G6X](https://doi.org/10.24432/C53G6X).
+The dataset and derived CSV are available under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ## Continuous time-uniform PAC-Bayes CPU smoke test
 
 `time_uniform_continuous_pac_bayes_smoke.py` exercises one exact synthetic

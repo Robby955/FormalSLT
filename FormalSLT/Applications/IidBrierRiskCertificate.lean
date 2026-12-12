@@ -102,6 +102,75 @@ theorem endpoint_le {n : ℕ} {m v L U s cap : ℝ} (hn : 0 < n) (hv : 0 ≤ v)
   have hroot := (Real.sqrt_le_left hs).mpr ha
   exact le_trans (by gcongr) hcap
 
+/-- Simultaneous Hoeffding bound for a finite family of measurable unit-interval losses
+on a fixed number of iid draws. The selected index can depend on the sample. -/
+theorem fixedClass_event {ι Z : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace Z]
+    {n : ℕ} (hn : 0 < n) (μ : Measure Z) [IsProbabilityMeasure μ]
+    (loss : ι → Z → ℝ) (hm : ∀ i, Measurable (loss i)) (hb : ∀ i z, loss i z ∈ Set.Icc 0 1)
+    {δ t : ℝ} (hd : 0 < δ) (ht : 0 ≤ t)
+    (hw : Real.log (2 * Fintype.card ι / δ) ≤ 2 * n * t ^ 2) :
+    ∃ E : Set (Fin n → Z), MeasurableSet E ∧
+      Measure.pi (fun _ : Fin n ↦ μ) E ≤ ENNReal.ofReal δ ∧
+      ∀ x ∉ E, ∀ i, (∫ z, loss i z ∂μ) ≤ sampleMean (fun j ↦ loss i (x j)) + t := by
+  let P := Measure.pi (fun _ : Fin n ↦ μ)
+  let risk := fun i ↦ ∫ z, loss i z ∂μ
+  let avg := fun (i : ι) (x : Fin n → Z) ↦ sampleMean (fun j ↦ loss i (x j))
+  let bad := fun i ↦ {x | t ≤ |avg i x - risk i|}
+  have havg (i : ι) : Measurable (avg i) := by
+    unfold avg sampleMean
+    fun_prop
+  have hmean (i : ι) : ∫ x, avg i x ∂P = risk i := by
+    have hi : Integrable (loss i) μ :=
+      Integrable.of_mem_Icc 0 1 (hm i).aemeasurable
+        (Filter.Eventually.of_forall (hb i))
+    simp only [avg, sampleMean, integral_div]
+    have hi' (j : Fin n) : Integrable (fun x : Fin n → Z ↦ loss i (x j)) P :=
+      Integrable.of_mem_Icc 0 1
+      ((hm i).comp (measurable_pi_apply j)).aemeasurable
+      (Filter.Eventually.of_forall fun x ↦ hb i (x j))
+    rw [integral_finsetSum Finset.univ (fun j _ ↦ hi' j)]
+    have hcoord (j : Fin n) : (∫ x, loss i (x j) ∂P) = risk i := by
+      have hmap : P.map (fun x ↦ x j) = μ := (measurePreserving_eval (fun _ : Fin n ↦ μ) j).map_eq
+      unfold risk
+      conv_rhs => rw [← hmap]
+      apply (integral_map (measurable_pi_apply j).aemeasurable _).symm
+      rw [hmap]
+      exact hi.aestronglyMeasurable
+    simp only [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    field_simp
+  have hK : (0 : ℝ) < Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
+  have htail (i : ι) : P (bad i) ≤ ENNReal.ofReal (δ / Fintype.card ι) := by
+    have hind := ProbabilityTheory.iIndepFun_pi (μ := fun _ : Fin n ↦ μ)
+      (X := fun _ : Fin n ↦ loss i) (fun _ ↦ (hm i).aemeasurable)
+    have h := sampleMean_hoeffding_tail hn hind (by norm_num : (0 : ℝ) < 1)
+      (fun j ↦ ((hm i).comp (measurable_pi_apply j)).aemeasurable)
+      (fun j ↦ Filter.Eventually.of_forall fun x ↦ hb i (x j)) ht
+    change P.real {x | t ≤ |avg i x - ∫ z, avg i z ∂P|} ≤ _ at h
+    rw [hmean] at h
+    simp only [sub_zero, one_pow, div_one] at h
+    have he : Real.exp (-2 * n * t ^ 2) ≤ δ / (2 * Fintype.card ι) := by
+      rw [show -2 * (n : ℝ) * t ^ 2 = -(2 * n * t ^ 2) by ring, Real.exp_neg,
+        ← inv_div, inv_le_inv₀ (Real.exp_pos _) (by positivity)]
+      exact (Real.log_le_iff_le_exp (by positivity)).mp hw
+    rw [← ENNReal.ofReal_toReal (measure_ne_top P (bad i))]
+    apply ENNReal.ofReal_le_ofReal
+    exact h.trans (by linarith [show 2 * (δ / (2 * Fintype.card ι)) = δ / Fintype.card ι by field_simp])
+  refine ⟨⋃ i, bad i, MeasurableSet.iUnion (fun i ↦
+    measurableSet_le measurable_const ((havg i).sub measurable_const).abs), ?_, ?_⟩
+  · calc
+      P (⋃ i, bad i) ≤ ∑ i, P (bad i) := measure_iUnion_fintype_le P bad
+      _ ≤ ∑ _i : ι, ENNReal.ofReal (δ / Fintype.card ι) := Finset.sum_le_sum fun i _ ↦ htail i
+      _ = ENNReal.ofReal δ := by
+        rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by positivity)]
+        congr 1
+        simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+        field_simp
+  · intro x hx i
+    have hout : x ∉ bad i := fun hh ↦ hx (Set.mem_iUnion.mpr ⟨i, hh⟩)
+    have hlt : |avg i x - risk i| < t := lt_of_not_ge hout
+    change risk i ≤ avg i x + t
+    linarith [(abs_lt.mp hlt).1]
+
 /-- Fixed-horizon Hoeffding comparison. The union over models makes the result valid for
 data-selected mixture weights. The horizon n and radius t are fixed before sampling. -/
 theorem fixedRisk_event {K n : ℕ} [NeZero K] (hn : 0 < n)
@@ -113,69 +182,15 @@ theorem fixedRisk_event {K n : ℕ} [NeZero K] (hn : 0 < n)
       ∀ x ∉ E, ∀ ρ : Fin K → ℝ, IsPMF ρ →
         posteriorAverage ρ (fun i ↦ ∫ z, brier i z ∂μ) ≤
           posteriorAverage ρ (fun i ↦ sampleMean (fun j ↦ brier i (x j))) + t := by
-  let P := Measure.pi (fun _ : Fin n ↦ μ)
-  let risk := fun i ↦ ∫ z, brier i z ∂μ
-  let avg := fun (i : Fin K) (x : Fin n → Observation K) ↦ sampleMean (fun j ↦ brier i (x j))
-  let bad := fun i ↦ {x | t ≤ |avg i x - risk i|}
-  have hm (i : Fin K) : Measurable (avg i) := by
-    unfold avg sampleMean
-    fun_prop
-  have hmean (i : Fin K) : ∫ x, avg i x ∂P = risk i := by
-    have hi : Integrable (brier i) μ :=
-      Integrable.of_mem_Icc 0 1 (brier_measurable i).aemeasurable
-        (Filter.Eventually.of_forall (brier_mem_Icc i))
-    simp only [avg, sampleMean, integral_div]
-    have hi' (j : Fin n) : Integrable (fun x : Fin n → Observation K ↦ brier i (x j)) P :=
-      Integrable.of_mem_Icc 0 1
-      ((brier_measurable i).comp (measurable_pi_apply j)).aemeasurable
-      (Filter.Eventually.of_forall fun x ↦ brier_mem_Icc i (x j))
-    rw [integral_finsetSum Finset.univ (fun j _ ↦ hi' j)]
-    have hcoord (j : Fin n) : (∫ x, brier i (x j) ∂P) = risk i := by
-      have hmap : P.map (fun x ↦ x j) = μ := (measurePreserving_eval (fun _ : Fin n ↦ μ) j).map_eq
-      unfold risk
-      conv_rhs => rw [← hmap]
-      apply (integral_map (measurable_pi_apply j).aemeasurable _).symm
-      rw [hmap]
-      exact hi.aestronglyMeasurable
-    simp only [hcoord, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-  have hK : (0 : ℝ) < K := Nat.cast_pos.mpr (NeZero.pos K)
-  have htail (i : Fin K) : P (bad i) ≤ ENNReal.ofReal (δ / K) := by
-    have hind := ProbabilityTheory.iIndepFun_pi (μ := fun _ : Fin n ↦ μ)
-      (X := fun _ : Fin n ↦ brier i) (fun _ ↦ (brier_measurable i).aemeasurable)
-    have h := sampleMean_hoeffding_tail hn hind (by norm_num : (0 : ℝ) < 1)
-      (fun j ↦ ((brier_measurable i).comp (measurable_pi_apply j)).aemeasurable)
-      (fun j ↦ Filter.Eventually.of_forall fun x ↦ brier_mem_Icc i (x j)) ht
-    change P.real {x | t ≤ |avg i x - ∫ z, avg i z ∂P|} ≤ _ at h
-    rw [hmean] at h
-    simp only [sub_zero, one_pow, div_one] at h
-    have he : Real.exp (-2 * n * t ^ 2) ≤ δ / (2 * K) := by
-      rw [show -2 * (n : ℝ) * t ^ 2 = -(2 * n * t ^ 2) by ring, Real.exp_neg,
-        ← inv_div, inv_le_inv₀ (Real.exp_pos _) (by positivity)]
-      exact (Real.log_le_iff_le_exp (by positivity)).mp hw
-    rw [← ENNReal.ofReal_toReal (measure_ne_top P (bad i))]
-    apply ENNReal.ofReal_le_ofReal
-    exact h.trans (by linarith [show 2 * (δ / (2 * K)) = δ / K by field_simp])
-  refine ⟨⋃ i, bad i, MeasurableSet.iUnion (fun i ↦
-    measurableSet_le measurable_const ((hm i).sub measurable_const).abs), ?_, ?_⟩
-  · calc
-      P (⋃ i, bad i) ≤ ∑ i, P (bad i) := measure_iUnion_fintype_le P bad
-      _ ≤ ∑ _i : Fin K, ENNReal.ofReal (δ / K) := Finset.sum_le_sum fun i _ ↦ htail i
-      _ = ENNReal.ofReal δ := by
-        rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ ↦ by positivity)]
-        congr 1
-        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-        field_simp
-  · intro x hx ρ hρ
-    have hpoint (i : Fin K) : risk i ≤ avg i x + t := by
-      have hb : x ∉ bad i := fun hh ↦ hx (Set.mem_iUnion.mpr ⟨i, hh⟩)
-      have hlt : |avg i x - risk i| < t := lt_of_not_ge hb
-      linarith [(abs_lt.mp hlt).1]
-    calc
-      _ ≤ ∑ i, ρ i * (avg i x + t) := Finset.sum_le_sum fun i _ ↦
-        mul_le_mul_of_nonneg_left (hpoint i) (hρ.nonneg i)
-      _ = _ := by simp [posteriorAverage, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
-        hρ.sum_one, avg]
+  obtain ⟨E, hm, hp, hg⟩ := fixedClass_event hn μ brier brier_measurable brier_mem_Icc hδ ht
+    (by simpa only [Fintype.card_fin] using hw)
+  refine ⟨E, hm, hp, ?_⟩
+  intro x hx ρ hρ
+  calc
+    _ ≤ ∑ i, ρ i * (sampleMean (fun j ↦ brier i (x j)) + t) := Finset.sum_le_sum fun i _ ↦
+      mul_le_mul_of_nonneg_left (hg x hx i) (hρ.nonneg i)
+    _ = _ := by simp [posteriorAverage, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul,
+      hρ.sum_one]
 
 open FormalSLT.PACBayes.StabilityBridge
 open FormalSLT.Applications.CompactHalfTiltBrierCertificate

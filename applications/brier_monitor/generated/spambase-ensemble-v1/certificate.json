@@ -1,0 +1,32 @@
+{
+  "anytime_upper": "139277/1000000",
+  "fixed_hoeffding_upper": "115111/1000000",
+  "input_sha256": "757e108a2ddab42d80e616341e686e5cb1eb9fe4fd4f0b71c4c18f07c3514a29",
+  "mean_brier": "25081715202792665393/304609365615280000000",
+  "model_anytime_upper": {
+    "typography": "92991/500000",
+    "words": "76791/500000"
+  },
+  "model_mean_brier": {
+    "typography": "29302296983/239800000000",
+    "words": "22067979449/239800000000"
+  },
+  "profile": "iid-ensemble-brier-v1",
+  "proof_sha256": "049eae68155b389baa8ee7d614b15a095c14386c57a71011bbc0ed6cd9f6c5fb",
+  "protocol": {
+    "delta": "1/20",
+    "fixed_horizon": 2398,
+    "models": [
+      "words",
+      "typography"
+    ],
+    "outcome": "outcome",
+    "scale": 10000,
+    "weighting": "minimize-anytime-upper",
+    "weights": [
+      "72553/112706",
+      "40153/112706"
+    ]
+  },
+  "rows": 2398
+}
