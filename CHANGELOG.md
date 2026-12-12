@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.5.0
+
+- Added `iid-risk` and `verify-iid-risk` to issue and replay Lean certificates
+  for the expected Brier loss of a selected model or a weighted probability
+  forecast. The anytime guarantee covers data-dependent convex weights.
+- Added a two-model optimizer. Lean verifies that its weights minimize the
+  quadratic upper bound built from the pairwise error products.
+- Added a held-out UCI Spambase benchmark, an ensemble replay of the occupancy
+  forecasts, and a fixed-horizon Hoeffding comparison for both.
+- Checked a Gibbs posterior example against StatsMLlib on Lean 4.35.0.
+
+The [v0.5.0 release notes](docs/releases/v0.5.0.md) include verification
+commands and assumptions.
+
 ## v0.4.0
 
 - Extended the all-sample-size empirical-Bernstein PAC-Bayes bound from
@@ -111,7 +125,9 @@ verification, and scope boundaries.
   complexity, VC theory, concentration, PAC-Bayes, stability, and initial
   sequential-inference interfaces.
 
-[Unreleased]: https://github.com/Robby955/FormalSLT/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Robby955/FormalSLT/compare/v0.5.0...HEAD
+[v0.5.0]: https://github.com/Robby955/FormalSLT/compare/v0.4.0...v0.5.0
+[v0.4.0]: https://github.com/Robby955/FormalSLT/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/Robby955/FormalSLT/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/Robby955/FormalSLT/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/Robby955/FormalSLT/tree/v0.1.0
