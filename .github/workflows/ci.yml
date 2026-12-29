@@ -155,6 +155,12 @@ jobs:
         if: needs.scope.outputs.scope == 'full'
         run: make python-tests
 
+      - name: Check installed Python package with the source verifier
+        if: needs.scope.outputs.scope == 'full'
+        run: |
+          python3 -m pip install --no-deps .
+          FORMALSLT_ROOT="$GITHUB_WORKSPACE" python3 -I -m pytest -q python/tests
+
       - name: Verify compact GJP certificate
         if: needs.scope.outputs.scope == 'full'
         run: |

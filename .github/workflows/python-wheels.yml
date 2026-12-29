@@ -1,0 +1,59 @@
+name: Python wheels
+
+on:
+  pull_request:
+    branches: [main, release-candidate]
+    paths:
+      - 'python/**'
+      - 'pyproject.toml'
+      - 'scripts/*brier*'
+      - 'scripts/formalslt_*.py'
+      - 'scripts/VerifyBrierRows.lean'
+      - 'scripts/collect_native_notices.py'
+      - 'FormalSLT/Applications/*Brier*.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+      - '.github/workflows/python-wheels.yml'
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wheels-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/464c9d28395000a2a0128e07081e4956d50eced2/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the checker and host wheel
+        run: |
+          lake exe cache get
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install build wheel pytest
+          python -m build --wheel
+          python scripts/build_brier_native.py
+          python python/build_native_wheel.py dist/*-any.whl .lake/build/bin/verify-brier-rows
+      - name: Verify installed wheel without a source fallback
+        run: |
+          source .venv/bin/activate
+          unset FORMALSLT_ROOT
+          python -m pip install --no-index --no-deps "$(find dist -name '*.whl' ! -name '*-any.whl')"
+          python -I -c "import verify_brier_rows as v; assert v.checker_command()[0][0].endswith('/formalslt/bin/verify-brier')"
+          python -I python/example_receipt.py
+          python -I -m pytest -q python/tests

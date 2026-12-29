@@ -128,6 +128,13 @@ The finite-hypothesis forms state the event with a finite sum; under a uniform
 prior on `K` hypotheses, one chosen after looking at the data pays `log K`.
 None of them covers dependent observations or unbounded losses.
 
+### Python and independent verification (v0.6.0)
+
+The [Python API](../python/README.md) and the opt-in application modules
+are outside the 19 protected signatures. Existing stitched receipts retain
+their v0.5.0 profile. The [new procedures](releases/v0.6.0.md) have distinct
+profiles. A reviewer must supply the original protocol.
+
 ### Risk certificates for binary forecasts (v0.5.0)
 
 The [CSV guide](../applications/brier_monitor/iid-risk.md) covers two opt-in
