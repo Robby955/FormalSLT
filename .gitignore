@@ -41,3 +41,10 @@ media/formalslt-overview/out/
 
 # Downloaded or locally derived Brier-monitor data and model outputs.
 applications/brier_monitor/local/
+
+# Local Python builds
+*.egg-info/
+dist/
+.venv/
+.mypy_cache/
+.ruff_cache/

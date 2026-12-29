@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
 """User-facing dispatcher for supported FormalSLT certificate profiles.
 
-The command is deliberately fail-closed.  A protocol selects a registered
-profile and input kind; unregistered analyses are rejected before any output
-is written.  Version 1 exposes the checked GJP Brier-monitor vertical slice.
-Future CSV or Parquet adapters must register their own theorem-backed profile
-rather than inheriting the GJP verification badge.
+The chronological and iid workflows have distinct claims and inputs.
+An iid replay requires the original CSV and an independently chosen protocol.
 """
 
 from __future__ import annotations
@@ -13,9 +10,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -23,6 +22,7 @@ import formalslt_certificate as certificate_engine
 import formalslt_brier_certificate as tabular_certificate
 import formalslt_brier_streaming as streaming_brier
 import formalslt_iid_risk as iid_risk
+import verify_brier_rows as row_checker
 import formalslt_brier_tabular as tabular_brier
 import verify_formalslt_brier_tabular as tabular_replay
 
@@ -35,6 +35,11 @@ GJP_COVERAGE_USE = "RETROSPECTIVE_FIXED_CATALOG_ONLY"
 DEFAULT_PROTOCOL = (
     ROOT / "applications/brier_monitor/gjp-compact-certificate-protocol-v1.json"
 )
+
+QUARTER_SELECTED = "iid-selected-brier-quarter-v1"
+QUARTER_ENSEMBLE = "iid-ensemble-brier-quarter-v1"
+PRODUCT_ENSEMBLE = "iid-ensemble-brier-product-v1"
+ROW_METHODS = {QUARTER_SELECTED: "quarter", QUARTER_ENSEMBLE: "quarter", PRODUCT_ENSEMBLE: "product"}
 
 PROFILE_REGISTRY: dict[str, dict[str, str]] = {
     certificate_engine.PROFILE: {
@@ -70,6 +75,11 @@ AVAILABLE_PROFILES: dict[str, dict[str, str]] = {
         "status": "SUPPORTED",
     },
 }
+
+
+for profile in ROW_METHODS:
+    baseline = iid_risk.PROFILE if profile == QUARTER_SELECTED else iid_risk.ENSEMBLE_PROFILE
+    AVAILABLE_PROFILES[profile] = dict(AVAILABLE_PROFILES[baseline], analysis="verify-rows")
 
 
 class ToolError(ValueError):
@@ -225,14 +235,28 @@ def certify(args: argparse.Namespace) -> int:
         raise ToolError(str(error)) from error
 
 
-def verify(args: argparse.Namespace) -> int:
+def _read_receipt(path: Path) -> dict[str, Any]:
     try:
-        certificate_value = json.loads(args.certificate.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ToolError(f"cannot read certificate: {args.certificate}") from error
-    if isinstance(certificate_value, dict) and certificate_value.get(
-        "certificate_profile"
-    ) == tabular_certificate.PROFILE:
+        value, _ = certificate_engine.load_canonical_json(path, "certificate")
+    except (certificate_engine.CertificateError, ValueError, RecursionError) as error:
+        raise ToolError(f"cannot read certificate: {error}") from error
+    if "profile" in value and "certificate_profile" in value:
+        raise ToolError("ambiguous certificate profile")
+    return value
+
+
+def verify(args: argparse.Namespace) -> int:
+    receipt = _read_receipt(args.certificate)
+    if receipt.get("profile") in tuple(ROW_METHODS):
+        method = ROW_METHODS[receipt["profile"]]
+        raise ToolError(f"use verify-rows with --method {method}, the original CSV, "
+                        "prespecified options and --receipt pointing to the directory")
+    if receipt.get("profile") in (iid_risk.PROFILE, iid_risk.ENSEMBLE_PROFILE):
+        raise ToolError(
+            "use verify-iid-risk with the original CSV, prespecified model columns "
+            "and options, and --receipt pointing to the receipt directory"
+        )
+    if receipt.get("certificate_profile") == tabular_certificate.PROFILE:
         if args.skip_lean:
             raise ToolError("--skip-lean is not supported for compact tabular certificates")
         try:
@@ -260,12 +284,69 @@ def verify(args: argparse.Namespace) -> int:
         raise ToolError(str(error)) from error
 
 
-def show(args: argparse.Namespace) -> int:
+def _receipt_number(text: object) -> Fraction:
+    # Issuers store ratios as unsigned integers or numerator/denominator.
+    if not isinstance(text, str) or not re.fullmatch(r"[0-9]+(?:/[1-9][0-9]*)?", text):
+        raise ValueError("invalid receipt number")
+    return Fraction(text)
+
+
+def _show_iid(value: dict[str, Any]) -> None:
+    """Display reported numbers only. No replay or proof checking takes place."""
     try:
-        value = json.loads(args.certificate.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ToolError(f"cannot read certificate: {args.certificate}") from error
-    if isinstance(value, dict) and value.get("certificate_profile") == tabular_certificate.PROFILE:
+        rows = value["rows"]
+        protocol = value["protocol"]
+        models = protocol["models"]
+        if type(rows) is not int or rows < 2 or not isinstance(models, list) or not models:
+            raise ValueError
+        if not all(isinstance(name, str) and name for name in models):
+            raise ValueError
+        if len(set(models)) != len(models):
+            raise ValueError
+        if value["profile"] in (iid_risk.PROFILE, QUARTER_SELECTED):
+            selected = value["selected_model"]
+            if selected not in models or models.index(selected) != value["selected_index"]:
+                raise ValueError
+            choice = "Selected model: " + json.dumps(selected)
+        else:
+            weights = protocol["weights"]
+            if not isinstance(weights, list) or len(weights) != len(models):
+                raise ValueError
+            if sum(map(_receipt_number, weights)) != 1:
+                raise ValueError
+            choice = "Model weights: " + json.dumps(dict(zip(models, weights)))
+        mean = _receipt_number(value["mean_brier"])
+        upper = _receipt_number(value["anytime_upper"])
+        delta = _receipt_number(protocol["delta"])
+        if mean > 1 or not 0 < delta < 1:
+            raise ValueError
+        fixed = (_receipt_number(value["fixed_hoeffding_upper"])
+                 if "fixed_hoeffding_upper" in value else None)
+        observed_text = f"{float(mean):.6f} (rounded)"
+        upper_text = f"{float(upper):.6f} ({upper})"
+        if fixed is not None:
+            fixed_text = f"{float(fixed):.6f} ({fixed})"
+    except (KeyError, TypeError, ValueError, ArithmeticError) as error:
+        raise ToolError("malformed iid risk receipt") from error
+
+    print(f"Profile: {value['profile']} (summary only, not verified)")
+    print(f"Observations: {rows}")
+    print(choice)
+    print(f"Observed Brier loss: {observed_text}")
+    print(f"Anytime upper bound: {upper_text} at delta {delta}")
+    if fixed is not None:
+        print(f"Fixed-horizon upper bound: {fixed_text} (separate guarantee)")
+    method = ROW_METHODS.get(value["profile"])
+    command = f"verify-rows --method {method}" if method else "verify-iid-risk"
+    print(f"Run {command} with the original CSV and protocol to verify.")
+
+
+def show(args: argparse.Namespace) -> int:
+    value = _read_receipt(args.certificate)
+    if value.get("profile") in (iid_risk.PROFILE, iid_risk.ENSEMBLE_PROFILE, *ROW_METHODS):
+        _show_iid(value)
+        return 0
+    if value.get("certificate_profile") == tabular_certificate.PROFILE:
         print(f"Profile:                 {value['certificate_profile']}")
         print(f"Observations:            {value['data']['observations']}")
         print(f"Observed Brier loss:     {value['statistics']['posterior_empirical_brier_risk']}")
@@ -274,6 +355,8 @@ def show(args: argparse.Namespace) -> int:
         print(f"Independent replay:      {value['replay']['independent_replay']}")
         print(f"Lean kernel:             {value['kernel']['result']}")
         return 0
+    if value.get("profile") != certificate_engine.PROFILE:
+        raise ToolError("unsupported certificate profile")
     try:
         return certificate_engine.show(argparse.Namespace(certificate=args.certificate))
     except certificate_engine.CertificateError as error:
@@ -424,6 +507,10 @@ def parser() -> argparse.ArgumentParser:
     commands = root.add_subparsers(dest="command", required=True)
 
     iid_risk.register(commands)
+    row_checker.add_arguments(commands.add_parser(
+        "verify-rows", allow_abbrev=False,
+        help="check iid Brier claims from the original integer CSV using a fixed Lean program",
+    ))
 
     profiles_parser = commands.add_parser("profiles", help="list theorem-backed profiles")
     profiles_parser.add_argument("--json", action="store_true")
@@ -480,7 +567,7 @@ def parser() -> argparse.ArgumentParser:
     verify_parser.add_argument("--skip-lean", action="store_true")
     verify_parser.set_defaults(handler=verify)
 
-    show_parser = commands.add_parser("show", help="print a certificate summary")
+    show_parser = commands.add_parser("show", help="display a receipt without verifying it")
     show_parser.add_argument("certificate", type=Path)
     show_parser.set_defaults(handler=show)
     return root

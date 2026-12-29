@@ -18,6 +18,36 @@ from adaptive or dependent trajectories. The goal is a coherent Lean
 foundation in which classical learning theory and newer sequential methods can
 be composed and extended.
 
+## Try the Python verifier
+
+How much can you trust a reported error bound after choosing a blend of
+two forecasts? The [Spambase example](./python/example_receipt.py) checks
+**0.093642** on 2,398 held-out emails. Change the claim to **0.093641**
+and the independent Lean checker rejects it.
+
+From a trusted checkout of this revision with Python 3.10+ and Elan installed, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+lake exe cache get
+lake build FormalSLT.Applications.ProductBrier FormalSLT.Applications.VerifiedBrierFixed
+python -m pip install .
+export FORMALSLT_ROOT="$PWD"
+python -I python/example_receipt.py
+```
+
+The example uses the product method with 95% confidence. Its anytime
+upper bound concerns expected squared probability error on a fresh iid
+row. Choose the method and fix the forecast catalog before evaluation.
+The checker verifies the calculation. Sampling assumptions and data
+provenance require separate review.
+
+Use [`formalslt.certify` and `formalslt.verify`](./python/README.md)
+with your own predictions, or [review an existing receipt](./applications/brier_monitor/independent-verifier.md).
+
+## Lean examples
+
 For a worked example, start with two predictors scored on the same stream.
 At each reporting time, select the one with lower observed loss. The
 [downstream Lean example](./tests/downstream/Downstream/SelectedPredictor.lean)
@@ -154,11 +184,11 @@ import FormalSLT.StochasticDynamics
 import FormalSLT.VC
 ```
 
-To install v0.5.0, add the tagged dependency to your Lake project.
+Once v0.6.0 is tagged, add this dependency to your Lake project.
 
 ```lean
 require «formal-slt» from git
-  "https://github.com/Robby955/FormalSLT.git" @ "v0.5.0"
+  "https://github.com/Robby955/FormalSLT.git" @ "v0.6.0"
 ```
 
 For unreleased work, pin a full commit SHA that you have reviewed rather than
@@ -172,7 +202,7 @@ lake exe cache get
 lake build
 ```
 
-[v0.5.0 release notes](./docs/releases/v0.5.0.md) ·
+[v0.6.0 release notes](./docs/releases/v0.6.0.md) ·
 [Published releases](https://github.com/Robby955/FormalSLT/releases)
 
 ## Repository layout
@@ -215,9 +245,9 @@ even when the inverse temperature is chosen after seeing the sample.
 - [Literature notes](./docs/LITERATURE.md)
 - [Source map](./docs/references.md)
 
-To cite the v0.5.0 software, use Robert Sneiderman (2026),
-*FormalSLT: Formal Statistical Learning Theory in Lean 4*, version 0.5.0.
-[Tagged source](https://github.com/Robby955/FormalSLT/tree/v0.5.0) ·
+To cite the v0.6.0 software, use Robert Sneiderman (2026),
+*FormalSLT: Formal Statistical Learning Theory in Lean 4*, version 0.6.0.
+[Software releases](https://github.com/Robby955/FormalSLT/releases) ·
 [Citation metadata](./CITATION.cff)
 
 ## Contributing

@@ -437,3 +437,44 @@ def test_prepare_parquet_matches_csv_statistics(tmp_path: Path) -> None:
         ]
         == "49/256"
     )
+
+
+@pytest.mark.parametrize(("folder", "choice", "upper"), [
+    ("occupancy-iid-risk-v1", "logistic_all_sensor", "24033/250000"),
+    ("spambase-ensemble-v1", '"words": "72553/112706"', "139277/1000000"),
+])
+def test_iid_summary_and_replay_routing(folder, choice, upper, capsys):
+    path = ROOT / "applications/brier_monitor/generated" / folder / "certificate.json"
+    assert CLI.main(["show", str(path)]) == 0
+    output = capsys.readouterr().out
+    assert choice in output and upper in output
+    assert "not verified" in output and "separate guarantee" in output
+    assert CLI.main(["verify", str(path)]) == 1
+    error = capsys.readouterr().err
+    assert "verify-iid-risk" in error and "--receipt" in error
+    assert "gjp-monitor-trace" not in error
+
+
+def test_malformed_iid_summary_is_rejected(tmp_path, capsys):
+    path = tmp_path / "certificate.json"
+    path.write_bytes(canonical({"profile": CLI.iid_risk.PROFILE, "rows": 2}))
+    assert CLI.main(["show", str(path)]) == 1
+    result = capsys.readouterr()
+    assert "malformed iid risk receipt" in result.err
+    assert not result.out
+
+
+def test_show_iid_without_fixed_horizon(tmp_path, capsys):
+    source = ROOT / "applications/brier_monitor/generated/occupancy-iid-risk-v1/certificate.json"
+    report = json.loads(source.read_bytes())
+    report.pop("fixed_hoeffding_upper")
+    report["protocol"]["fixed_horizon"] = None
+    path = tmp_path / "certificate.json"
+    path.write_bytes(canonical(report))
+    assert CLI.main(["show", str(path)]) == 0
+    output = capsys.readouterr().out
+    assert "0.096132" in output and "Fixed-horizon" not in output
+    report["anytime_upper"] = "invalid"
+    path.write_bytes(canonical(report))
+    assert CLI.main(["show", str(path)]) == 1
+    assert "malformed iid" in capsys.readouterr().err

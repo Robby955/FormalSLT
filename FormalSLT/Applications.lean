@@ -35,6 +35,11 @@ import FormalSLT.Applications.GJPBrierMonitorCountableStrategyCertificate
 import FormalSLT.Applications.CompactHalfTiltBrierCertificate
 import FormalSLT.Applications.IidBrierRiskCertificate
 import FormalSLT.Applications.EnsembleBrierRisk
+import FormalSLT.Applications.VerifiedBrierChecker
+import FormalSLT.Applications.VerifiedBrierFixed
+import FormalSLT.Applications.QuarterBrier
+import FormalSLT.Applications.AdaptiveBrier
+import FormalSLT.Applications.ProductBrier
 
 /-!
 # FormalSLT applications

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.0
+
+- Added a Python package for binary forecasts, standalone HTML reports and
+  an independent Lean checker for receipts and integer CSV rows.
+- Added fixed quarter-tilt, product-posterior and adaptive procedures. Proved
+  the rounded comparison between product and quarter for forecast blends.
+- Added portable and native wheel build recipes and a reproducible example
+  that rejects an understated bound.
+
+The [v0.6.0 release notes](docs/releases/v0.6.0.md) explain method selection,
+installation and verification.
+
 ## v0.5.0
 
 - Added `iid-risk` and `verify-iid-risk` to issue and replay Lean certificates

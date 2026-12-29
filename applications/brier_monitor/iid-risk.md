@@ -5,6 +5,10 @@ models. FormalSLT bounds expected squared error on a fresh observation from
 the same distribution. It can check a single model, select the best observed
 model, or certify a weighted average of forecast probabilities.
 
+For integer forecasts, the [independent Lean verifier](independent-verifier.md)
+can also check the numbers directly from the original rows, even if the
+issuer's generated proof is unavailable.
+
 ## Run it on a CSV
 
 Build the checker once from the repository root.

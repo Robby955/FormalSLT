@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "formalslt"
+version = "0.6.0"
+description = "Certify and independently verify iid binary forecast risk with Lean"
+readme = "python/README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/Robby955/FormalSLT"
+
+[project.scripts]
+formalslt-verify = "verify_brier_rows:main"
+
+[tool.setuptools]
+package-dir = {"" = "scripts", "formalslt" = "python/formalslt"}
+packages = ["formalslt"]
+py-modules = ["formalslt_brier_tabular", "formalslt_iid_risk", "formalslt_ensemble", "verify_brier_rows"]
+
+[tool.setuptools.package-data]
+formalslt = ["py.typed"]
