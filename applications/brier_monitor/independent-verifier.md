@@ -1,21 +1,26 @@
 # Check an iid Brier report from the original rows
 
-A reviewer can check the numerical claims in a v0.5.0 `certificate.json` without
+A reviewer can check the numerical claims in a saved `certificate.json` without
 running the issuing program or loading its `CheckRisk.lean`. The reviewer supplies
 the CSV and the intended protocol. A fixed Lean program reads those rows, computes
 the losses and confidence bounds with exact arithmetic, and rejects any discrepancy.
 
 The [Python package](../../python/README.md) invokes this verifier automatically on issuance.
 Its installed command is `formalslt-verify`. From a checkout, use `bin/formalslt verify-rows`.
-The stitched procedure remains the default. For the two new quarter-tilt profiles,
-supply `--method quarter` and the same external protocol used at issuance.
+Match the procedure and model order to the independently recorded protocol.
+The default `--method stitched` also accepts original v0.5.0 receipts.
+Use `--method quarter` for fixed quarter tilt, `--method product` for a
+product-posterior blend or `--method adaptive` to check both components of
+a split-budget report. The adaptive choice covers stitched and quarter.
+Product requires `--weights` or `--optimize-weights`.
 
 ## Try the Spambase report
 
 Run from the repository root with the project's Lean toolchain, mathlib and Python 3.
 
 ```sh
-lake build FormalSLT.Applications.QuarterBrier FormalSLT.Applications.VerifiedBrierFixed
+lake exe cache get
+lake build FormalSLT.Applications.ProductBrier FormalSLT.Applications.VerifiedBrierFixed
 python3 scripts/verify_brier_rows.py benchmark/output/spambase-ensemble-v1.csv \
   --receipt applications/brier_monitor/generated/spambase-ensemble-v1 \
   --models words typography --scale 10000 --delta 1/20 \
@@ -80,6 +85,10 @@ Quarter-tilt reports use a fixed verifier without generated proof metadata. Thei
 event per procedure over all accepted reports. The
 [finite-catalog bound](../../FormalSLT/PACBayes/FiniteQuarterTilt.lean) and
 [logarithm ceiling](../../FormalSLT/Applications/SharpLog.lean) are checked separately.
+The [product proof](../../FormalSLT/Applications/ProductBrier.lean) covers
+the pooled blend bound. The [adaptive proof](../../FormalSLT/Applications/AdaptiveBrier.lean)
+splits the error budget equally. Both constituent claims must pass before
+the lower endpoint can be selected.
 Use `verify-iid-risk` for byte-for-byte reconstruction of original stitched artifacts.
 No CSV check establishes iid sampling, chronology, authenticity or the timing of
 forecasts and protocol choices.
