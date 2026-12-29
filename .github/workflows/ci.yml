@@ -158,8 +158,11 @@ jobs:
       - name: Check installed Python package with the source verifier
         if: needs.scope.outputs.scope == 'full'
         run: |
-          python3 -m pip install --no-deps .
-          FORMALSLT_ROOT="$GITHUB_WORKSPACE" python3 -I -m pytest -q python/tests
+          # Isolated Python ignores user-site installs on hosted runners.
+          python3 -m venv "$RUNNER_TEMP/formalslt-portable"
+          source "$RUNNER_TEMP/formalslt-portable/bin/activate"
+          python -m pip install pytest .
+          FORMALSLT_ROOT="$GITHUB_WORKSPACE" python -I -m pytest -q python/tests
 
       - name: Verify compact GJP certificate
         if: needs.scope.outputs.scope == 'full'
